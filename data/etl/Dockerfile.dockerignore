@@ -1,0 +1,11 @@
+**
+!pyproject.toml
+!data/
+!data/adapters/**
+!data/contracts/**
+!data/generators/**
+!data/audit/**
+!data/tests/**
+!data/etl/**
+**/__pycache__/
+**/*.pyc

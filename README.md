@@ -6,7 +6,9 @@ sont réalisés et **B01 a été intégré après B02**, sans modifier ses sourc
 ses preuves. FastAPI, React/Vite/TypeScript, Grafana et les contrôles locaux
 fonctionnent. **B01 : PARTIAL** (déclenchement réel de CI sur PR non observé) ;
 **B02 : PASS** après non-régression. **B03 : PASS** le 17 novembre 2026 :
-contrats et ingestion RAW locale ; B04–B16 ne sont pas commencés.
+contrats et ingestion RAW locale. **B04 : PASS** le 23 novembre 2026 :
+normalisation PySpark RAW → CLEAN, quarantine et snapshots Parquet vérifiés localement.
+B05–B16 ne sont pas commencés.
 Aucun déploiement AWS n'a été effectué.
 
 ## B01 — Lancer et vérifier le socle
@@ -51,11 +53,29 @@ python -m data.adapters --adapter public --manifest data/tests/fixtures/b03/publ
 
 Une recharge identique réutilise l'objet RAW et son reçu initial. Les sources
 restent intactes ; les révisions ne sont jamais écrasées. Les sorties RAW sont
-ignorées par Git. Aucun ETL CLEAN n'est réalisé.
+ignorées par Git. Cette commande réalise uniquement l'ingestion RAW ; CLEAN relève de B04.
 
 - [Contrats, profils et unités](docs/data-contracts/contracts-v1.md).
 - [Runbook RAW](docs/operations/raw-ingestion.md).
 - [Preuves et limites B03](docs/evidence/B03.md).
+
+## B04 — Normaliser RAW vers CLEAN
+
+Spark 4.1.1, Python 3.13 et Java 17 s'exécutent dans une image locale verrouillée.
+Docker doit être démarré ; aucun compte AWS ni Java sur le poste n'est nécessaire.
+
+```powershell
+python scripts/etl.py test
+python scripts/etl.py run --raw-root data/raw --plan .local/b04-plan.json --output data/lake
+```
+
+Préparer la sélection selon le [runbook RAW → CLEAN](docs/operations/raw-to-clean.md).
+Les révisions remplacent une partition logique complète ; un rejeu identique vérifie
+et réutilise le snapshot. Le rapport trace les lignes acceptées, rejetées et supplantées.
+Le seuil de qualité bloque CLEAN en présence de lignes invalides par défaut.
+
+- [Tests et preuves B04](docs/evidence/B04.md).
+- [Choix locaux et décisions futures — ADR-013](docs/adr/ADR-013-clean-spark-revisions.md).
 
 ## B02 — Générer et vérifier les données locales
 
@@ -122,7 +142,7 @@ wsl --list --verbose
 Ces commandes inspectent l'environnement ; elles ne démarrent pas la plateforme.
 Le moteur Docker, indisponible lors de B00, a été démarré et utilisé pour les tests
 B01. Les preuves historiques B00 restent conservées. Python 3.13 est vérifié
-pour B01/B02 ; la compatibilité PySpark/ML reste à examiner dans les lots concernés.
+pour B01/B02 et Spark 4.1.1 dans le conteneur B04 ; la compatibilité ML reste à examiner.
 `npm.cmd` évite de dépendre de la politique d'exécution du wrapper `npm.ps1`.
 
 Le générateur B02 continue de lire son JSON de configuration, pas `.env`.
@@ -132,4 +152,4 @@ emplacement d'origine ; ils n'ont pas été déplacés ou réécrits.
 
 CloudFormation reste l'IaC approuvée. Aucun template cloud ni workflow de
 déploiement n'est ajouté par B01. AWS exige les gates du plan et une autorisation
-explicite. B04 et les batches suivants attendent également cette autorisation.
+explicite. B05 et les batches suivants attendent également cette autorisation.

@@ -7,6 +7,8 @@
 > tant que le déclenchement réel de la CI sur PR n'est pas vérifié.
 > Au 17 novembre 2026 : [B03](../evidence/B03.md) ajoute les contrats et adaptateurs
 > RAW déconnectés ; aucun traitement CLEAN ni accès AWS. Le corps reste l'instantané B00.
+> Au 23 novembre 2026 : [B04](../evidence/B04.md) ajoute CLEAN en Parquet et la
+> quarantine avec Spark local. B01 reste PARTIAL pour la CI distante ; aucun B05 ni AWS.
 
 Date : **2026-11-15**, fuseau de référence `Africa/Lagos`.
 Périmètre autorisé : **B00 seulement**. Les observations portent sur ce checkout

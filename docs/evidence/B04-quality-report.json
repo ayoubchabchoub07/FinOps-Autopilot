@@ -1,0 +1,704 @@
+{
+  "accepted_rows": 2195,
+  "artifacts": {
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=1/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "3945c724ab15d9e9c7be1d003bfe5a7d4a2c81604507b805163ed109bb0cad91",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=1/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "ee3a206e263649c6e600318cfad8de00a322d2f693d672e32e10dda6fd5cb6a6",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=1/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "70d2d0c2028502f9b7529016b385c506ffd4f04fbf3c8802b9fa9add476dda39",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=1/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "0c8e48df86c3fdca49525d8e5653003206a25420139643c6d7fd47cae704abe6",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=10/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "14bd166c59a041ee0f96cdd80d8585e36dc1f70b2b6473855cd0658e86be9230",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=10/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "0ee1b47b5b9de1b2dbd55a5c791b5c730a09c1a2496831d70dcf3df116b8d31e",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=10/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "482e7c8c4871a86e28e13da1ed60ad83b975267cdbd4045e5a63c9048866bb32",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=10/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "123e1e0182f93dc86e78f62d9a811bdd36f90cb64e2f2b4f33ecc821e3a89aad",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=11/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "375ec6179e686e9010076792ec29ce81a620cec6d290e104f5803c8d0e328743",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=11/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "ce99c616a97e689290dba38aaa76acd2c4e39098532a76aa026d55c605d11110",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=11/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "84fe8a5e7079f6f19b78f3e227b9e3f63928c8b2ed83f5f8f438c6be17fbec92",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=11/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "034dd1144ea95846abbba35741b2b9af77251413d9a8b5e78dc7f2af3ad50157",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=12/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "9b288aa62561a1d9cd461302be4176cdd24021c34adde2323c84ced08e807d34",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=12/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "23bdde0732016d0e446a56895fa8645aa5ccd0448d8131116a409d32d6c7b742",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=12/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "a66993ac25afc4015648388f814ac36c3e732c22125137fdf9070a6cfdaa1684",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=12/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "9c5e0836cd6aad33e1d3459c4d29ed91359c70e62c62c32296cdf0f0c9b2a870",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=2/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "3e59821f67c8599dfc9004f30ede6dfeefaf6cb6376eed1a36e8d24ad37c5a7d",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=2/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "e49c9e2bb53f13cc167b6178b942a8f296276bbe7f4fd19fa2af0f48e11101fa",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=2/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "c478b076c88b1921f462edf4a7c6c9ea77b19310ca6b5ca7841557fdaec17e25",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=2/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "84df67e08cc6141f1d90a2463cdb39b696af983989081c6277d94b464f577811",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=3/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "79406e6fb39c80e18a538872b82142b0c3174a9049c650c5ee8887ee7ca0cef3",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=3/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "2ad7cd5a3d2d7eabd23ddf17da79d6e0bc5e35f1d1dbfd4a5320ec51e7657bd0",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=3/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "cd5b867daefa1cf6584488d224f0ab8ab0db0a66626ad833385f828c728907b3",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=3/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "1d57f98e88e134bf66285508e1e821ad3d5eb5d816c4c993052c5c928fe24980",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=4/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "fe9b8ec04b284f239c9c53cf318dc56193935b6726dd0886c3f8b8eb766ba787",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=4/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "28864133be4f196b4e4f63a59fd471cd6f01c7e2c35519541b56bc718531bb6c",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=4/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "7c820aee7c89dba772bdf0f0d7742c01d5d2ff5a04d9964f9829047b27789c9f",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=4/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "26547332f82e7f912d594fb5d3ad44bac9b79775e94371743e67fb596d175f87",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=5/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "2d1624d8cd972846e28b21f9c8f693962d10f3615d6330091626c2d443baf6cf",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=5/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "fdc6532f8b5521fd3fd1f5fe03e3406425a71ee8ce939f976aca2a629e387200",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=5/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "915c11176ce5f0261a6e1819e44b376946b3a676907f9b565370b6b02139f694",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=5/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "9339a56e1984037eaf3a12c4c6bceeb879d91284fe1f4792c016ee8badab3fcf",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=6/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "ccce7b5b550afa2151eede5935c8d3cb19e9bf1cc9a28715fa138983e2e0aee7",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=6/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "c40a5ab840fdf6bd079d2de64d992eea82ad40a6a3dfa57e695870d78b30f543",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=6/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "3197365fa2b0f9bd7afa3540f553da00313d8e791b27a7c276b85975064e6546",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=6/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "33244597df1c82b31a3fc9cf2af2a08925020f5d90d808c405efbca2e7d516fc",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=7/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "09e17f623fac68c46b14cd935c5c2358e497d75e8b158518f0162276f78b97d0",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=7/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "a5546f5e8b034313be4188feba57005a9c7e797b0c42a1510afe3c081e930855",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=7/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "2ac6829b21a240ae49a138bf47b415805621cbc2363a40c48b3e2ddd30d33b56",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=7/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "c3d9dbe9beedc9fd133d19b3b86b6f7e3ec9344e0b74666d766b587b74980d74",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=8/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "19c6b813bead3df9d48de48e107a2d47a4c228c96f460b79d513d0c82d1e5a3b",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=8/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "ef85bbe214ae5a62840ec23d8637f3c39aceb149063dc9bb235f4d0843e2b66e",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=8/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "6095c82809e992f37849809b820c9e2d6f815ea80f3486bcc4fa2ee756920834",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=8/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "5ef1117959314dab1b83f43e5b94d144bcac021c64ddd0314fd65843e29b25fb",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=9/.part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "d4f2cbb5f8721c491766083cef1f2975b7cf7b55421fc8070f8e9a5963ef591d",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=9/.part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet.crc": "e8e650aea7d23fd4c8495eb505f513c7f71630063f0019cd4e2b2cd133820df9",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=9/part-00000-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "8b2efb25ac163b6de16c984ce111199cc47c66c9db06ec8f3d14d7f28c10573e",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs/year=2025/month=9/part-00001-40f70b5f-7658-4be1-8d21-1880cad4f20a.c000.snappy.parquet": "dbeb40658238c455d536d72800678d5553017b5b93a20966c859b136476cffbe",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/k8s_usage/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/k8s_usage/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/k8s_usage/year=2025/month=1/.part-00001-91296762-6761-4dc6-b362-134ff6d8565e.c000.snappy.parquet.crc": "a9cd3f13357bd9cc87012cd1fc38c661ca1d9fa300a6052404e23007c2505716",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/k8s_usage/year=2025/month=1/part-00001-91296762-6761-4dc6-b362-134ff6d8565e.c000.snappy.parquet": "69d8bab7343beefe0d43846f356e26e9b03432395561a01be0ac5c27be1d947f",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/resource_inventory/._SUCCESS.crc": "1d44f510ec2ed7595badbec80583316defc14e8dd89130d719724149adfaa07d",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/resource_inventory/_SUCCESS": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/resource_inventory/year=2025/month=1/.part-00001-d60a7d8a-ac2d-446a-8448-4f0380b5e45c.c000.snappy.parquet.crc": "574b2e17c3cd4b2cddc060d3677abbe9e8a91f7b2f72fbd29a3855f5a6b2b492",
+    "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/resource_inventory/year=2025/month=1/part-00001-d60a7d8a-ac2d-446a-8448-4f0380b5e45c.c000.snappy.parquet": "c82879534a7cef0f280a745cf37337272bcd26f31ca0d454afcad92a554086b1"
+  },
+  "clean_paths": {
+    "cloud_costs": "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/cloud_costs",
+    "k8s_usage": "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/k8s_usage",
+    "resource_inventory": "clean/afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69/resource_inventory"
+  },
+  "datasets": {
+    "cloud_costs": {
+      "accepted_rows": 2193,
+      "duplicate_rows": 0,
+      "reasons": {},
+      "rejected_rows": 0,
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "adapter",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "dataset",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "data_source",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_file",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingestion_run_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingested_at",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "raw_object_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_scope",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "revision",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "role",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "raw_line",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "currency",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "cost_basis",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "usage_start_time",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "usage_date",
+            "nullable": true,
+            "type": "date"
+          },
+          {
+            "metadata": {},
+            "name": "source_record_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "account_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "service_name",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "region",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "resource_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "charge_type",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "tags",
+            "nullable": true,
+            "type": {
+              "keyType": "string",
+              "type": "map",
+              "valueContainsNull": true,
+              "valueType": "string"
+            }
+          },
+          {
+            "metadata": {},
+            "name": "team",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "observation_status",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "cost_amount",
+            "nullable": true,
+            "type": "decimal(38,12)"
+          },
+          {
+            "metadata": {},
+            "name": "business_key",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "type": "struct"
+      }
+    },
+    "k8s_usage": {
+      "accepted_rows": 1,
+      "duplicate_rows": 0,
+      "reasons": {},
+      "rejected_rows": 0,
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "adapter",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "dataset",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "data_source",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_file",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingestion_run_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingested_at",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "raw_object_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_scope",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "revision",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "role",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "raw_line",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "currency",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "cost_basis",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "observation_time",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "cluster_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "namespace",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "workload",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "container",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "cpu_request_cores",
+            "nullable": true,
+            "type": "decimal(38,12)"
+          },
+          {
+            "metadata": {},
+            "name": "cpu_usage_cores",
+            "nullable": true,
+            "type": "decimal(38,12)"
+          },
+          {
+            "metadata": {},
+            "name": "memory_request_bytes",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "memory_usage_bytes",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "allocated_cost_amount",
+            "nullable": true,
+            "type": "decimal(38,12)"
+          },
+          {
+            "metadata": {},
+            "name": "quality_flags",
+            "nullable": true,
+            "type": {
+              "containsNull": true,
+              "elementType": "string",
+              "type": "array"
+            }
+          },
+          {
+            "metadata": {},
+            "name": "run_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "business_key",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "type": "struct"
+      }
+    },
+    "resource_inventory": {
+      "accepted_rows": 1,
+      "duplicate_rows": 0,
+      "reasons": {},
+      "rejected_rows": 0,
+      "schema": {
+        "fields": [
+          {
+            "metadata": {},
+            "name": "adapter",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "dataset",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "data_source",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_file",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingestion_run_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "ingested_at",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "raw_object_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "source_scope",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "revision",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "role",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "raw_line",
+            "nullable": true,
+            "type": "long"
+          },
+          {
+            "metadata": {},
+            "name": "snapshot_at",
+            "nullable": true,
+            "type": "timestamp"
+          },
+          {
+            "metadata": {},
+            "name": "account_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "region",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "resource_type",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "resource_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "state",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "attachment_state",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "cloudformation_stack_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "tags",
+            "nullable": true,
+            "type": {
+              "keyType": "string",
+              "type": "map",
+              "valueContainsNull": true,
+              "valueType": "string"
+            }
+          },
+          {
+            "metadata": {},
+            "name": "metrics_coverage",
+            "nullable": true,
+            "type": {
+              "keyType": "string",
+              "type": "map",
+              "valueContainsNull": true,
+              "valueType": "string"
+            }
+          },
+          {
+            "metadata": {},
+            "name": "run_id",
+            "nullable": true,
+            "type": "string"
+          },
+          {
+            "metadata": {},
+            "name": "business_key",
+            "nullable": true,
+            "type": "string"
+          }
+        ],
+        "type": "struct"
+      }
+    }
+  },
+  "duplicate_rows": 0,
+  "generated_at": "2026-11-23T20:34:12.723564+00:00",
+  "identity": {
+    "code_sha256": "63e514a816534331bb832b9705ab0f6ddf56365573f4ca147b520df3c98b7c5e",
+    "inputs": [
+      {
+        "disposition": "selected",
+        "manifest_sha256": "08bed064d2d7fd63fd89e17b88d053c621cac663fdfd83c4cb04252694e2d2b2",
+        "object_id": "067532acccf09bbfb445d3b7b9c18441345d1cb7ef78188c5e5bf88bafb778cd",
+        "revision": 1,
+        "rows": 1,
+        "scope": "aws_boto3/fixture"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "0bbb339bd3d8c5e7696aabf3ef5751b9912dd7c110ce5bd147f5c4212b5c5c6e",
+        "object_id": "c04058fe7ad512fa6a7f07dbb7ec50b8bb086cf3216265ccdea5b9a41997429f",
+        "revision": 1,
+        "rows": 1,
+        "scope": "aws_cur/fixture"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "911f7625b6499b86aa18fe6e9cb86a1037d43a9ce9791234c0911672e48afab4",
+        "object_id": "c66d2210348c6f929e3f6df83e83c4d02d8413e07b8d78a18d89a31da8708c50",
+        "revision": 1,
+        "rows": 1,
+        "scope": "opencost/fixture"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "c924f3136463d54a4f90b662df896bab2bd4ce6aa05c96109bce8c73786d8271",
+        "object_id": "92853794ca4224366eeb40e10962069846a98063bf32206f8be7786568cce1af",
+        "revision": 1,
+        "rows": 2,
+        "scope": "public/fixture"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "47ec3aee31f5998782cf8f23123695b0d82a03069f4f77109a880ef0e07122e9",
+        "object_id": "27fd58233505ee16014496ab3dfc3921fb026cf7224fe5b8f7467b3b497eea98",
+        "revision": 1,
+        "rows": 438,
+        "scope": "synthetic/test"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "6e63ec0ea68fe125bb58d25b968c2a1f480e85d6bd253e971fe5f3ea70852041",
+        "object_id": "af70aac73fa4982c352cac44ee9c47448502c5a2bc1ca9f6a65eda0fdfcd2c96",
+        "revision": 1,
+        "rows": 1314,
+        "scope": "synthetic/train"
+      },
+      {
+        "disposition": "selected",
+        "manifest_sha256": "a8cf5ad0a268b8eb21350a7fe827c5596c4a019f3493e283cde316d397276b89",
+        "object_id": "195401190df0ab5c9f6fec5da47ab0196281f53273df86b5fee6343079ce3753",
+        "revision": 1,
+        "rows": 438,
+        "scope": "synthetic/validation"
+      }
+    ],
+    "max_invalid_ratio": 0.0,
+    "spark": "4.1.1",
+    "version": "clean/1.0"
+  },
+  "inputs": [
+    {
+      "disposition": "selected",
+      "manifest_sha256": "08bed064d2d7fd63fd89e17b88d053c621cac663fdfd83c4cb04252694e2d2b2",
+      "object_id": "067532acccf09bbfb445d3b7b9c18441345d1cb7ef78188c5e5bf88bafb778cd",
+      "revision": 1,
+      "rows": 1,
+      "scope": "aws_boto3/fixture"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "0bbb339bd3d8c5e7696aabf3ef5751b9912dd7c110ce5bd147f5c4212b5c5c6e",
+      "object_id": "c04058fe7ad512fa6a7f07dbb7ec50b8bb086cf3216265ccdea5b9a41997429f",
+      "revision": 1,
+      "rows": 1,
+      "scope": "aws_cur/fixture"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "911f7625b6499b86aa18fe6e9cb86a1037d43a9ce9791234c0911672e48afab4",
+      "object_id": "c66d2210348c6f929e3f6df83e83c4d02d8413e07b8d78a18d89a31da8708c50",
+      "revision": 1,
+      "rows": 1,
+      "scope": "opencost/fixture"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "c924f3136463d54a4f90b662df896bab2bd4ce6aa05c96109bce8c73786d8271",
+      "object_id": "92853794ca4224366eeb40e10962069846a98063bf32206f8be7786568cce1af",
+      "revision": 1,
+      "rows": 2,
+      "scope": "public/fixture"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "47ec3aee31f5998782cf8f23123695b0d82a03069f4f77109a880ef0e07122e9",
+      "object_id": "27fd58233505ee16014496ab3dfc3921fb026cf7224fe5b8f7467b3b497eea98",
+      "revision": 1,
+      "rows": 438,
+      "scope": "synthetic/test"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "6e63ec0ea68fe125bb58d25b968c2a1f480e85d6bd253e971fe5f3ea70852041",
+      "object_id": "af70aac73fa4982c352cac44ee9c47448502c5a2bc1ca9f6a65eda0fdfcd2c96",
+      "revision": 1,
+      "rows": 1314,
+      "scope": "synthetic/train"
+    },
+    {
+      "disposition": "selected",
+      "manifest_sha256": "a8cf5ad0a268b8eb21350a7fe827c5596c4a019f3493e283cde316d397276b89",
+      "object_id": "195401190df0ab5c9f6fec5da47ab0196281f53273df86b5fee6343079ce3753",
+      "revision": 1,
+      "rows": 438,
+      "scope": "synthetic/validation"
+    }
+  ],
+  "invalid_ratio": 0.0,
+  "invalid_rows": 0,
+  "quarantine_paths": {},
+  "raw_rows": 2195,
+  "rejected_rows": 0,
+  "run_id": "afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69",
+  "status": "PASS",
+  "superseded_rows": 0
+}

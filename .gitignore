@@ -23,3 +23,8 @@ frontend/coverage/
 
 # B03 immutable local RAW objects (fixtures remain versioned).
 /data/raw/
+
+# B04 local CLEAN snapshots, quarantine and Spark runtime outputs.
+/data/lake/
+/spark-warehouse/
+/artifacts/

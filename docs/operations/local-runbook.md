@@ -3,7 +3,8 @@
 Prérequis : Python 3.13, uv 0.12.2, Node.js 22 (>=22.12), npm et Docker Desktop
 avec moteur Linux/Compose démarré. Les installations initiales et constructions
 d'images nécessitent Internet ; aucun compte AWS n'est utilisé.
-Python 3.13 est validé pour B01/B02 uniquement, pas pour les futurs lots PySpark/ML.
+Python 3.13 est validé pour B01/B02 et, dans le conteneur B04, avec Spark 4.1.1.
+La compatibilité ML reste à examiner dans son batch.
 
 Depuis la racine du dépôt, PowerShell :
 
@@ -53,8 +54,11 @@ python scripts/tasks.py down
 ```
 
 `test` exécute pytest (API, configuration, tests B02 et B03) puis les quatre tests React.
+Les tests du lecteur B04 sont inclus ; les tests Spark sont explicitement ignorés
+dans le venv sans PySpark. Exécuter aussi `python scripts/etl.py test`, obligatoire
+pour B04 : [runbook Spark](raw-to-clean.md). Un skip ne vaut pas validation Spark.
 Les sources B02 sont conservées à l'identique dans `data/`. Ruff porte sur
-`backend/`, `scripts/` et le nouveau code B03 dans `data/` ; les fichiers B02
+`backend/`, `scripts/` et le nouveau code B03/B04 dans `data/` ; les fichiers B02
 historiques sont explicitement exclus, aucun reformatage de ces livrables.
 `down` arrête uniquement le projet `finops-autopilot-local` et préserve son volume.
 Ne pas ajouter `-v` ou lancer un nettoyage global Docker.

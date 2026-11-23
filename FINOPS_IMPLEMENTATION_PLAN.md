@@ -2,7 +2,7 @@
 
 > **FinOps Autopilot — Plan directeur d'implémentation pour Codex**  
 > Version : `1.0` — 11 novembre 2026  
-> Statut : **B00, B02 et B03 PASS ; B01 PARTIAL (local vérifié, CI sur PR non observée) ; B04–B16 non commencés**
+> Statut : **B00, B02, B03 et B04 PASS ; B01 PARTIAL (local vérifié, CI sur PR non observée) ; B05–B16 non commencés**
 > Langue des rapports, tickets et documentations : français ; noms techniques, code, API et tests : anglais.  
 > **Instruction importante :** ce fichier est une spécification d'exécution. Il ne constitue pas la preuve qu'une fonctionnalité est déjà implémentée.
 
@@ -459,20 +459,23 @@ La numérotation est l'ordre d'exécution par défaut ; une optimisation en para
 **Objectif :** nettoyer, normaliser et tracer les données sans en perdre silencieusement.
 
 **Tâches**
-- [ ] Implémenter un job PySpark partagé local/Glue, avec mapping spécifique par adaptateur.
-- [ ] Normaliser UTC, types, noms de service, dates, devise explicite, coût de référence, tags/équipe et valeurs nulles.
-- [ ] Dédupliquer sur la clé métier/source ; gérer corrections et versions de fichier CUR.
-- [ ] Définir `quarantine/` pour les lignes invalides + raison ; `quality_report.json` et seuils de refus du job.
-- [ ] Ne pas supprimer par défaut les coûts négatifs ou arrondir prématurément les montants.
-- [ ] Écrire les sorties CLEAN en Parquet, partitions temporelles raisonnables et schéma stable.
+- [x] Implémenter un job PySpark partagé local/Glue, avec mapping spécifique par adaptateur. Transformation DataFrame partagée ; aucun job Glue exécuté.
+- [x] Normaliser UTC, types, noms de service, dates, devise explicite, coût de référence, tags/équipe et valeurs nulles.
+- [x] Dédupliquer sur la clé métier/source ; gérer corrections et versions de fichier CUR.
+- [x] Définir `quarantine/` pour les lignes invalides + raison ; `quality_report.json` et seuils de refus du job.
+- [x] Ne pas supprimer par défaut les coûts négatifs ou arrondir prématurément les montants.
+- [x] Écrire les sorties CLEAN en Parquet, partitions temporelles raisonnables et schéma stable.
 
 **Tests**
-- [ ] Unit tests sur valeurs négatives, doublons, champs manquants, noms et devises incohérents.
-- [ ] Test d'idempotence : reprocesser le même batch et obtenir le même résultat.
-- [ ] Test de correction rétroactive : remplacement d'une ligne déjà ingérée sans coût doublé.
-- [ ] Test de comptabilité des lignes : RAW = acceptées + rejetées, sous règles de déduplication documentées.
+- [x] Unit tests sur valeurs négatives, doublons, champs manquants, noms et devises incohérents.
+- [x] Test d'idempotence : reprocesser le même batch et obtenir le même résultat.
+- [x] Test de correction rétroactive : remplacement d'une ligne déjà ingérée sans coût doublé.
+- [x] Test de comptabilité des lignes : RAW = acceptées + rejetées, sous règles de déduplication documentées. Les révisions supplantées sont tracées séparément.
 
 **DONE :** tests PySpark locaux passent ; rapport qualité ; aucun record perdu sans justification ; même fonction transférable à Glue.
+
+Vérifié le 2026-11-23 : [rapport B04](docs/evidence/B04.md), 73 tests data et
+15 sous-tests réussis dans Spark local, dont 16 nouveaux tests B04. ADR-013 PROPOSED.
 
 ### B05 — ETL CLEAN → CURATED, catalogue logique et requêtes
 
@@ -925,7 +928,7 @@ Mettre à jour ce tableau après **exécution réelle** de chaque batch, pas sim
 | B01 | PARTIAL | [Socle local et tests vérifiés](docs/evidence/B01.md) ; déclenchement réel CI sur PR non observé |
 | B02 | PASS | [audit datasets + générateur + preuves](docs/evidence/B02.md) ; [non-régression après B01](docs/evidence/B01.md), fichiers B02 préservés |
 | B03 | PASS | [Contrats 1.0, adaptateurs RAW locaux et preuves](docs/evidence/B03.md) ; G02 matérialisé, aucun connecteur réel |
-| B04 | TODO | PySpark CLEAN + quarantine |
+| B04 | PASS | [PySpark CLEAN local, quarantine, qualité et preuves](docs/evidence/B04.md) ; aucune exécution Glue/AWS |
 | B05 | TODO | CURATED + KPIs + réconciliation |
 | B06 | TODO | modèles ML + évaluation |
 | B07 | TODO | dashboards + frontend + API |
