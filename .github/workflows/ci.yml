@@ -29,7 +29,7 @@ jobs:
         run: python scripts/tasks.py setup
       - name: Tests including preserved B02
         run: python scripts/tasks.py test
-      - name: PySpark local tests including B02 and B03
+      - name: PySpark and DuckDB local tests B02 through B05
         run: python scripts/etl.py test
       - name: Linux secret permissions
         run: python -m scripts.tests.check_secret_permissions

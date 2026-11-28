@@ -1,0 +1,22 @@
+{
+  "absent_dates": [],
+  "actuals_complete": false,
+  "as_of": "2025-01-31",
+  "cost_amount": "17412.570000000000",
+  "coverage_complete_through_as_of": false,
+  "label": "DEMO",
+  "last_ingested_at": "2026-11-17 11:17:48.404923+00:00",
+  "last_observed_date": "2025-01-31",
+  "missing_count": 3,
+  "observed_count": 183,
+  "scope": {
+    "adapter": "synthetic",
+    "cost_basis": "unblended",
+    "currency": "USD",
+    "data_source": "synthetic",
+    "role": "train",
+    "scope_id": "*",
+    "scope_type": "global"
+  },
+  "snapshot": "d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e"
+}

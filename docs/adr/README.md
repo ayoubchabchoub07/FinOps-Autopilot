@@ -21,6 +21,7 @@ documente l'audit B02 et le repli synthétique exécuté ; statut `PROPOSED` mai
 | B01 local | [ADR-011](ADR-011-fondations-locales.md) | PROPOSED | B01 | Intégration de B02, versions, réseau et secrets locaux ; CI distante non vérifiée |
 | B03 local | [ADR-012](ADR-012-raw-local-immuable.md) | PROPOSED | B03 | Contrats 1.0, sidecars, identité RAW et limites des connecteurs déconnectés |
 | B04 local | [ADR-013](ADR-013-clean-spark-revisions.md) | PROPOSED | B04 | Runtime Spark, Decimal(38,12), révisions complètes et snapshots CLEAN ; garanties cloud à décider |
+| B05 local | [ADR-014](ADR-014-curated-kpis-catalogue.md) | PROPOSED | B05 | Agrégats CURATED, catalogue DuckDB, formules KPI, budgets et conservation des snapshots |
 
 ## Tenue du registre
 

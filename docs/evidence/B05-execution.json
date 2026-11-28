@@ -1,0 +1,148 @@
+{
+  "clean_run_id": "afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69",
+  "curated_run_id": "d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e",
+  "label": "SYNTHETIC/DEMO and artificial public fixture",
+  "status": "PASS",
+  "datasets": {
+    "daily_cost_by_account": {
+      "rows": 733
+    },
+    "daily_cost_by_service": {
+      "rows": 2193
+    },
+    "daily_cost_by_team": {
+      "rows": 733
+    },
+    "daily_k8s_usage": {
+      "rows": 1
+    },
+    "finops_budgets": {
+      "rows": 0
+    },
+    "resource_inventory_snapshot": {
+      "rows": 1
+    }
+  },
+  "source_artifacts_verified": 58,
+  "curated_artifacts_verified": 92,
+  "checks": {
+    "daily_cost_by_service": "PASS: independent DuckDB sum and coverage match CLEAN for every scope",
+    "daily_cost_by_account": "PASS: independent DuckDB sum and coverage match CLEAN for every scope",
+    "daily_cost_by_team": "PASS: independent DuckDB sum and coverage match CLEAN for every scope"
+  },
+  "scoped_totals": [
+    {
+      "data_source": "public",
+      "adapter": "public",
+      "role": "fixture",
+      "currency": "USD",
+      "cost_basis": "billed",
+      "cost_amount": "11.250000000000",
+      "observed_count": 2,
+      "missing_count": 0
+    },
+    {
+      "data_source": "synthetic",
+      "adapter": "aws_cur",
+      "role": "fixture",
+      "currency": "USD",
+      "cost_basis": "unblended",
+      "cost_amount": "12.500000000000",
+      "observed_count": 1,
+      "missing_count": 0
+    },
+    {
+      "data_source": "synthetic",
+      "adapter": "synthetic",
+      "role": "test",
+      "currency": "USD",
+      "cost_basis": "unblended",
+      "cost_amount": "55960.830000000000",
+      "observed_count": 424,
+      "missing_count": 14
+    },
+    {
+      "data_source": "synthetic",
+      "adapter": "synthetic",
+      "role": "train",
+      "currency": "USD",
+      "cost_basis": "unblended",
+      "cost_amount": "132662.250000000000",
+      "observed_count": 1284,
+      "missing_count": 30
+    },
+    {
+      "data_source": "synthetic",
+      "adapter": "synthetic",
+      "role": "validation",
+      "currency": "USD",
+      "cost_basis": "unblended",
+      "cost_amount": "53298.040000000000",
+      "observed_count": 424,
+      "missing_count": 14
+    }
+  ],
+  "k8s_allocated_estimate": "3.125000000000",
+  "budgets_count": 0,
+  "monthly_partitions": [
+    [
+      2025,
+      1
+    ],
+    [
+      2025,
+      2
+    ],
+    [
+      2025,
+      3
+    ],
+    [
+      2025,
+      4
+    ],
+    [
+      2025,
+      5
+    ],
+    [
+      2025,
+      6
+    ],
+    [
+      2025,
+      7
+    ],
+    [
+      2025,
+      8
+    ],
+    [
+      2025,
+      9
+    ],
+    [
+      2025,
+      10
+    ],
+    [
+      2025,
+      11
+    ],
+    [
+      2025,
+      12
+    ]
+  ],
+  "mtd_demo": {
+    "cost_amount": "17412.570000000000",
+    "last_observed_date": "2025-01-31",
+    "observed_count": 183,
+    "missing_count": 3,
+    "last_ingested_at": "2026-11-17 11:17:48.404923+00:00",
+    "absent_dates": [],
+    "coverage_complete_through_as_of": false,
+    "actuals_complete": false,
+    "as_of": "2025-01-31"
+  }
+}

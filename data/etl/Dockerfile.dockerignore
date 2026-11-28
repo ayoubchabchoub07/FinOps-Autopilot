@@ -7,5 +7,6 @@
 !data/audit/**
 !data/tests/**
 !data/etl/**
+!data/analytics/**
 **/__pycache__/
 **/*.pyc

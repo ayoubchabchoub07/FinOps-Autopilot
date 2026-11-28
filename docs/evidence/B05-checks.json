@@ -1,0 +1,70 @@
+{
+  "captured_at_utc": "2026-11-28T12:22:11.993567+00:00",
+  "checks": [
+    {
+      "command": ".venv/Scripts/python.exe scripts/etl.py test",
+      "exit_code": 0,
+      "local_log": ".local/B05-final-spark-v2.txt",
+      "log_sha256": "41fdcac78cba3c3191bc73a277ff45cca9f0e50abc6f63bb1ca95e324380e4eb",
+      "result": "94 passed, 1 Windows-only skipped, 15 subtests passed; 123.67s"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/tasks.py test",
+      "exit_code": 0,
+      "local_log": ".local/B05-final-local-v2.txt",
+      "log_sha256": "3def832af2f15f2317742a60ee7d167a6b554ade2b5b599844b7d80dba4a264b",
+      "result": "86 passed, 17 Spark skipped, 15 subtests passed; React 4 passed"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/tasks.py lint",
+      "exit_code": 0,
+      "local_log": ".local/B05-lint.txt",
+      "log_sha256": "76c415ccd157b5110d5ecfe75e5eddecf3924d40765db05336f59d7ca9258761",
+      "result": "Ruff and ESLint PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/tasks.py format-check",
+      "exit_code": 0,
+      "local_log": ".local/B05-format.txt",
+      "log_sha256": "671cf771069beeaa9fe48b490dce0ee726781d85abb11ae6bb5777f835a0ab7b",
+      "result": "Ruff and Prettier PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/tasks.py typecheck",
+      "exit_code": 0,
+      "local_log": ".local/B05-typecheck.txt",
+      "log_sha256": "0a157d8d1c7ce0b96966bc4dd64f7f549b4762f96278332ebe2042d2c7c237e1",
+      "result": "TypeScript PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/tasks.py build",
+      "exit_code": 0,
+      "local_log": ".local/B05-frontend-build.txt",
+      "log_sha256": "3298036c371717c03043996fbd9ad4021822f8bedf0ea7062e843b70a4f426eb",
+      "result": "TypeScript and Vite PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe -S -m unittest discover -s data/tests -v",
+      "exit_code": 0,
+      "local_log": ".local/B05-b02-unittest.txt",
+      "log_sha256": "aad4dab2a9e9af51b0d1dfc1dcf90bfdb80662f7765009d5524eaad1ade399e0",
+      "result": "12 tests, OK"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/etl.py curate --clean-root .local/B04-output --clean-run-id afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69 --output .local/B05-output",
+      "exit_code": 0,
+      "local_log": ".local/B05-final-demo.txt",
+      "log_sha256": "35a4e55e2e41cfabd18971ae9874902c887ef5fe7f860f5acb7545552f49d8cb",
+      "result": "PASS; three cost reconciliations PASS"
+    },
+    {
+      "command": ".venv/Scripts/python.exe scripts/etl.py curate --clean-root .local/B04-output --clean-run-id afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69 --output .local/B05-output",
+      "exit_code": 0,
+      "local_log": ".local/B05-final-replay.txt",
+      "log_sha256": "0b65dd3a48e4a75ca97a3c3b63c992795377c32c052d5e80ab36c6cd8878a592",
+      "result": "PASS; same run; all 188 existing files unchanged"
+    }
+  ],
+  "date": "2026-11-28",
+  "timezone": "Africa/Lagos"
+}

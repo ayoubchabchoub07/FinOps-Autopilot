@@ -2,7 +2,7 @@
 
 > **FinOps Autopilot — Plan directeur d'implémentation pour Codex**  
 > Version : `1.0` — 11 novembre 2026  
-> Statut : **B00, B02, B03 et B04 PASS ; B01 PARTIAL (local vérifié, CI sur PR non observée) ; B05–B16 non commencés**
+> Statut : **B00, B02, B03, B04 et B05 PASS ; B01 PARTIAL (local vérifié, CI sur PR non observée) ; B06–B16 non commencés**
 > Langue des rapports, tickets et documentations : français ; noms techniques, code, API et tests : anglais.  
 > **Instruction importante :** ce fichier est une spécification d'exécution. Il ne constitue pas la preuve qu'une fonctionnalité est déjà implémentée.
 
@@ -482,20 +482,25 @@ Vérifié le 2026-11-23 : [rapport B04](docs/evidence/B04.md), 73 tests data et
 **Objectif :** produire les tables métier du dashboard et du ML.
 
 **Tâches**
-- [ ] Implémenter les agrégats `daily_cost_by_service`, `daily_cost_by_account`, `daily_cost_by_team`, `daily_k8s_usage`, `resource_inventory_snapshot`.
-- [ ] Calculer les budgets et KPIs du §5 dans une couche métier commune ; ne pas coder des formules contradictoires dans plusieurs dashboards.
-- [ ] Écrire Parquet CURATED ; gérer le recalcul des partitions affectées et la conservation des périodes.
-- [ ] Développer un **catalogue local** des schémas SQL pour DuckDB et un mapping Glue/Athena.
-- [ ] Produire des vues SQL réutilisables, avec contrôle de périmètre/devises et documentation des dimensions.
-- [ ] Ajouter un jeu de fixtures avec sommes manuelles attendues pour vérifier chaque agrégation.
+- [x] Implémenter les agrégats `daily_cost_by_service`, `daily_cost_by_account`, `daily_cost_by_team`, `daily_k8s_usage`, `resource_inventory_snapshot`.
+- [x] Calculer les budgets et KPIs du §5 dans une couche métier commune ; ne pas coder des formules contradictoires dans plusieurs dashboards. Helpers ML sans modèle ni prévision générée.
+- [x] Écrire Parquet CURATED ; gérer le recalcul des partitions affectées et la conservation des périodes. Recalcul complet depuis un snapshot CLEAN complet, historique conservé.
+- [x] Développer un **catalogue local** des schémas SQL pour DuckDB et un mapping Glue/Athena. Aucun déploiement cloud.
+- [x] Produire des vues SQL réutilisables, avec contrôle de périmètre/devises et documentation des dimensions.
+- [x] Ajouter un jeu de fixtures avec sommes manuelles attendues pour vérifier chaque agrégation.
 
 **Tests**
-- [ ] Réconciliation coûts CLEAN/CURATED sur même période/périmètre/base/devise.
-- [ ] Nulls, équipes sans tags, dates absentes et crédits correctement pris en compte.
-- [ ] Requête DuckDB sur Parquet reproduit un total attendu.
-- [ ] K8s n'est pas ajouté à la facture totale AWS ; double comptage détecté en test.
+- [x] Réconciliation coûts CLEAN/CURATED sur même période/périmètre/base/devise.
+- [x] Nulls, équipes sans tags, dates absentes et crédits correctement pris en compte.
+- [x] Requête DuckDB sur Parquet reproduit un total attendu.
+- [x] K8s n'est pas ajouté à la facture totale AWS ; double comptage détecté en test.
 
 **DONE :** Data Lake local reproductible ; vues analytiques stables ; `docs/data-contracts/kpis.md` contient SQL et formules.
+
+Vérifié le 2026-11-28 : [rapport B05](docs/evidence/B05.md), 94 tests data et
+15 sous-tests réussis en conteneur, un test Windows ignoré sous Linux mais réussi
+sur l'hôte ; 22 tests B05 au total. Démonstration, réconciliation et rejeu vérifiés.
+ADR-014 PROPOSED ; B06 non commencé.
 
 ### B06 — ML forecasting, anomalies et évaluation locale
 
@@ -929,7 +934,7 @@ Mettre à jour ce tableau après **exécution réelle** de chaque batch, pas sim
 | B02 | PASS | [audit datasets + générateur + preuves](docs/evidence/B02.md) ; [non-régression après B01](docs/evidence/B01.md), fichiers B02 préservés |
 | B03 | PASS | [Contrats 1.0, adaptateurs RAW locaux et preuves](docs/evidence/B03.md) ; G02 matérialisé, aucun connecteur réel |
 | B04 | PASS | [PySpark CLEAN local, quarantine, qualité et preuves](docs/evidence/B04.md) ; aucune exécution Glue/AWS |
-| B05 | TODO | CURATED + KPIs + réconciliation |
+| B05 | PASS | [CURATED local, catalogue DuckDB, KPIs et réconciliation](docs/evidence/B05.md) ; aucune exécution AWS |
 | B06 | TODO | modèles ML + évaluation |
 | B07 | TODO | dashboards + frontend + API |
 | B08 | TODO | assistant hybride + tests SQL |
