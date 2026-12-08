@@ -54,10 +54,15 @@ PROPOSAL_CASES = [
     ("risk score missing", ("risk", "score"), DELETE, ["risk_too_high"]),
     ("parameter outside allowlist", ("change", "parameter"), "ImageId",
      ["change_not_allowlisted"]),
-    ("target size not allowed", ("change", "to"), "nano", ["below_minimum_size"]),
+    ("target size not allowed", ("change", "to"), "nano",
+     ["below_minimum_size", "not_a_downsize"]),
+    ("same size is not a downsize", ("change", "to"), "large", ["not_a_downsize"]),
+    ("upsize is refused", ("change", "from"), "small", ["not_a_downsize"]),
+    ("source size missing", ("change", "from"), DELETE, ["not_a_downsize"]),
     ("requester not authorised", ("authorization", "requested_by"), "intruder",
      ["unauthorized_requester"]),
-    ("no change at all", ("change",), DELETE, ["change_not_allowlisted", "below_minimum_size"]),
+    ("no change at all", ("change",), DELETE,
+     ["change_not_allowlisted", "below_minimum_size", "not_a_downsize"]),
 ]  # fmt: skip
 EXECUTION_CASES = [
     ("fully approved change set", None, None, []),

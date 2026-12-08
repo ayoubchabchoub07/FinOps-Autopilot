@@ -6,12 +6,18 @@ import threading
 from datetime import date
 from pathlib import Path
 
+import duckdb
+
 from backend.app.core.config import Principal, Settings
 from data.analytics.kpis import Scope
 
 
 class DataUnavailable(Exception):
     """The local pipeline has not produced (or no longer provides) the requested data."""
+
+
+class QueryTimeout(Exception):
+    """A statement exceeded its time budget and was interrupted."""
 
 
 class Store:
@@ -22,12 +28,29 @@ class Store:
         self._ml = None
 
     # -- CURATED ---------------------------------------------------------------
-    def query(self, sql: str, params=()) -> list[dict]:
-        """Run one parametrised statement on the verified snapshot (serialised access)."""
+    dialect = "duckdb"
+    engine = "duckdb-local"
+
+    def query(self, sql: str, params=(), timeout: float | None = None, dialect=None) -> list[dict]:
+        """Run one parametrised statement on the verified snapshot (serialised access).
+
+        With `timeout` (seconds) a statement that runs too long is interrupted and
+        QueryTimeout is raised, so one heavy query cannot hold the shared lock for ever.
+        """
         with self._lock:
-            cursor = self._connection().execute(sql, list(params))
-            names = [column[0] for column in cursor.description]
-            return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+            connection = self._connection()
+            timer = threading.Timer(timeout, connection.interrupt) if timeout else None
+            if timer:
+                timer.start()
+            try:
+                cursor = connection.execute(sql, list(params))
+                names = [column[0] for column in cursor.description]
+                return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+            except duckdb.InterruptException as exc:
+                raise QueryTimeout("query_timeout") from exc
+            finally:
+                if timer:
+                    timer.cancel()
 
     def with_connection(self, function):
         with self._lock:
@@ -67,24 +90,28 @@ class Store:
             settings = self.settings
             if not settings.ml_root or not settings.ml_run_id:
                 raise DataUnavailable("ml_run_not_configured")
-            directory = Path(settings.ml_root) / "runs" / settings.ml_run_id
             try:
-                summary = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+                summary = json.loads(self._ml_text("summary.json"))
                 sealed = hashlib.sha256(
                     json.dumps(summary, sort_keys=True, default=str).encode()
                 ).hexdigest()
-                if (directory / "COMPLETED").read_text() != sealed:
+                if self._ml_text("COMPLETED") != sealed:
                     raise ValueError("summary integrity mismatch")
                 if summary["identity"]["curated_run_id"] != settings.curated_run_id:
                     raise ValueError("ML run was trained on another CURATED snapshot")
                 self._ml = {
                     "summary": summary,
-                    "forecast": json.loads((directory / "ml_forecast.json").read_text("utf-8")),
-                    "anomalies": json.loads((directory / "ml_anomalies.json").read_text("utf-8")),
+                    "forecast": json.loads(self._ml_text("ml_forecast.json")),
+                    "anomalies": json.loads(self._ml_text("ml_anomalies.json")),
                 }
             except (OSError, KeyError, ValueError) as exc:
                 raise DataUnavailable(f"ml_run_invalid: {exc}") from exc
         return self._ml
+
+    def _ml_text(self, name: str) -> str:
+        """One file of the selected ML run (overridden for S3 in the hosted store)."""
+        directory = Path(self.settings.ml_root) / "runs" / self.settings.ml_run_id
+        return (directory / name).read_text(encoding="utf-8")
 
     def forecast_cutoff(self) -> date:
         return date.fromisoformat(self.ml()["summary"]["identity"]["cutoff"])

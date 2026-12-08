@@ -225,3 +225,30 @@ def test_classification_metrics_counts():
     assert (result["tp"], result["fp"], result["fn"], result["tn"]) == (1, 1, 1, 1)
     assert result["precision"] == 0.5 and result["recall"] == 0.5 and result["f1"] == 0.5
     assert classification_metrics([False], [False])["f1"] is None
+
+
+def test_sagemaker_entry_point_maps_container_paths_to_the_shared_run(tmp_path, monkeypatch):
+    import json
+
+    from ml.training import train
+
+    seen = {}
+
+    def fake_run(curated_root, curated_run_id, labels_root, output, cutoff=None, seed=42):
+        seen.update(curated=curated_root, run=curated_run_id, labels=labels_root, output=output,
+                    cutoff=cutoff, seed=seed)  # fmt: skip
+        return {"run_id": "r", "replay": "CREATED", "label": "SYNTHETIC/DEMO", "selection": {},
+                "forecast": {}, "interval_coverage": {}}  # fmt: skip
+
+    monkeypatch.setattr("ml.run.run", fake_run)
+    config = tmp_path / "input/config"
+    config.mkdir(parents=True)
+    (config / "hyperparameters.json").write_text(
+        json.dumps({"curated_run_id": "abc", "cutoff": "2025-12-10", "seed": "7"}))  # fmt: skip
+    assert train.main({"SM_BASE_DIR": str(tmp_path)}) == 0
+    assert seen == {"curated": tmp_path / "input/data/curated", "run": "abc",
+                    "labels": tmp_path / "input/data/labels", "output": tmp_path / "model",
+                    "cutoff": date(2025, 12, 10), "seed": 7}  # fmt: skip
+    (config / "hyperparameters.json").write_text("{}")
+    assert train.main({"SM_BASE_DIR": str(tmp_path)}) == 1
+    assert "KeyError" in (tmp_path / "output/failure").read_text()

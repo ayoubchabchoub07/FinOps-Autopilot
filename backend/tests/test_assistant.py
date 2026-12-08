@@ -6,10 +6,13 @@ Reference values come from the fixture documented in backend/tests/support.py.
 import json
 from decimal import Decimal
 
+import duckdb
 import pytest
+import sqlglot
 from fastapi.testclient import TestClient
 
 from backend.app.assistant import chat as chat_module
+from backend.app.assistant import sql_guard
 from backend.app.assistant.providers import (
     BedrockConverseProvider,
     LLMResponse,
@@ -19,6 +22,7 @@ from backend.app.assistant.providers import (
     parse_period,
 )
 from backend.app.assistant.sql_guard import GuardContext, QueryRejected, validate
+from backend.app.core.config import DEMO_PRINCIPAL
 from backend.app.main import create_app
 from backend.tests.support import ANALYST_A, environment
 
@@ -175,14 +179,35 @@ ATTACKS = [
     ("SELECT password FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01'",
      "column_not_allowed"),
     ("SELECT * FROM daily_cost_by_service", "period_required"),
-    ("SELECT * FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01' LIMIT 1000000",
-     "limit_out_of_range"),
+    # Review ADR-015 rev. 2: a period must be literal, top-level and bounded on both sides.
+    ("SELECT SUM(cost_amount) AS t FROM daily_cost_by_service WHERE usage_date = usage_date "
+     "OR 1 = 1", "period_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service WHERE usage_date IS NOT NULL",
+     "period_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01'",
+     "period_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service WHERE usage_date BETWEEN "
+     "DATE '2025-11-01' AND DATE '2025-11-30' OR 1 = 1", "period_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service WHERE usage_date BETWEEN "
+     "DATE '2000-01-01' AND DATE '2025-11-30'", "period_out_of_range"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service a, daily_cost_by_service b WHERE "
+     "a.usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'", "join_condition_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service a CROSS JOIN daily_cost_by_account b WHERE "
+     "a.usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'", "join_condition_required"),
+    ("SELECT COUNT(*) AS n FROM daily_cost_by_service a JOIN daily_cost_by_account b ON 1 = 1 "
+     "WHERE a.usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'",
+     "join_condition_required"),
+    ("SELECT 'acct-b' AS account_id, SUM(cost_amount) AS t FROM daily_cost_by_service WHERE "
+     "usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'", "alias_not_allowed"),
+    ("SELECT * FROM daily_cost_by_service WHERE usage_date BETWEEN DATE '2025-11-01' AND "
+     "DATE '2025-11-30' LIMIT 1000000", "limit_out_of_range"),
     ("SELECT * FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01' UNION ALL "
      "SELECT * FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01'", "select_only"),
     ("WITH t AS (SELECT * FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01') "
      "SELECT * FROM t WHERE usage_date > DATE '2025-01-01'", "forbidden_construct"),
-    ("SELECT * FROM daily_cost_by_service WHERE usage_date > DATE '2025-01-01' AND cost_amount > "
-     "(SELECT MAX(cost_amount) FROM daily_cost_by_account)", "period_required"),
+    ("SELECT * FROM daily_cost_by_service WHERE usage_date BETWEEN DATE '2025-11-01' AND "
+     "DATE '2025-11-30' AND cost_amount > (SELECT MAX(cost_amount) FROM daily_cost_by_account)",
+     "period_required"),
     ("", "empty_or_oversized_sql"),
     ("SELECT ((((", "unparseable_sql"),
 ]  # fmt: skip
@@ -196,11 +221,74 @@ def test_sql_validator_rejects_dangerous_statements(sql, reason):
 
 
 def test_validated_sql_carries_provenance_scope_and_a_limit():
-    query = validate("SELECT SUM(cost_amount) AS total FROM daily_cost_by_service "
-                     "WHERE usage_date >= DATE '2025-11-01'", CONTEXT)  # fmt: skip
+    sql = (
+        "SELECT SUM(cost_amount) AS total FROM daily_cost_by_service "
+        "WHERE usage_date >= DATE '2025-11-01' AND usage_date <= DATE '2025-11-30'"
+    )
+    query = validate(sql, CONTEXT)
     for fragment in ("data_source = 'synthetic'", "cost_basis = 'unblended'",
-                     "role IN ('train', 'test')", "LIMIT 500"):  # fmt: skip
+                     "role IN ('train', 'test')", "LIMIT 500",
+                     "usage_date BETWEEN CAST('2025-11-01' AS DATE) AND CAST('2025-11-30' AS DATE)"):  # fmt: skip
         assert fragment in query.sql
+    athena = validate(sql, CONTEXT, dialect="athena").sql
+    assert "data_source = 'synthetic'" in athena and "LIMIT 500" in athena
+    assert sqlglot.parse_one(athena, read="athena") is not None
+
+
+def test_scoped_read_exposes_allowlisted_columns_only(env):
+    """`SELECT *` and self-aliases cannot reach a column outside the allowlist."""
+    period = "usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'"
+    star = validate(f"SELECT * FROM daily_cost_by_account WHERE {period}", CONTEXT)
+    assert "SELECT *" in star.sql and "FROM (SELECT account_id, adapter," in star.sql
+    with TestClient(create_app(env)) as c:
+        store = c.app.state.store
+        assert set(store.query(star.sql)[0]) == sql_guard.TABLES["daily_cost_by_account"]
+        hidden = validate(f"SELECT service_name AS service_name FROM daily_cost_by_account a "
+                          f"JOIN daily_cost_by_service b ON a.usage_date = b.usage_date "
+                          f"WHERE a.{period} AND b.{period}", CONTEXT)  # fmt: skip
+        assert store.query(hidden.sql)  # service_name exists in b only: allowed
+        sneaky = validate(f"SELECT x AS x FROM daily_cost_by_account WHERE {period}", CONTEXT)
+        with pytest.raises(duckdb.Error):
+            store.query(sneaky.sql)
+
+
+def test_every_joined_table_is_bounded_by_its_own_select_period():
+    period = "usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'"
+    query = validate(f"SELECT a.usage_date FROM daily_cost_by_service a JOIN "
+                     f"daily_cost_by_account b ON a.usage_date = b.usage_date WHERE a.{period}",
+                     CONTEXT)  # fmt: skip
+    assert query.sql.count("WHERE usage_date BETWEEN CAST('2025-11-01' AS DATE)") == 2
+    with pytest.raises(QueryRejected, match="too_many_tables"):
+        validate("SELECT a.usage_date FROM daily_cost_by_service a "
+                 + " ".join(f"JOIN daily_cost_by_account t{i} ON a.usage_date = t{i}.usage_date"
+                            for i in range(3)) + f" WHERE a.{period}", CONTEXT)  # fmt: skip
+
+
+def test_a_long_generated_query_is_interrupted(env, monkeypatch):
+    from backend.app.assistant import tools
+    from backend.app.services.store import QueryTimeout, Store
+
+    def slow(self, sql, params=(), timeout=None, dialect=None):
+        assert timeout == tools.QUERY_TIMEOUT_SECONDS
+        raise QueryTimeout("query_timeout")
+
+    monkeypatch.setattr(Store, "query", slow)
+    call = sql_call("SELECT COUNT(*) AS n FROM daily_cost_by_service WHERE usage_date "
+                    "BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'")  # fmt: skip
+    with scripted_client(env, [call]) as c:
+        result = tools.execute(c.app.state.store, DEMO_PRINCIPAL, "run_athena_query",
+                               call.tool_calls[0].arguments)  # fmt: skip
+    assert result["error"] == "tool_failed" and result["detail"] == "query_timeout"
+
+
+def test_store_interrupts_a_statement_that_exceeds_its_budget(env):
+    from backend.app.services.store import QueryTimeout
+
+    with TestClient(create_app(env)) as c:
+        store = c.app.state.store
+        with pytest.raises(QueryTimeout):
+            store.query("SELECT COUNT(*) FROM range(100000000000) a, range(1000) b", timeout=0.2)
+        assert store.query("SELECT 1 AS ok") == [{"ok": 1}]
 
 
 def scripted_client(env, responses):
@@ -215,12 +303,12 @@ def test_generated_sql_cannot_read_another_account(env):
     """Even when the model writes `OR 1=1`, the requester only gets their own account."""
     sql = ("SELECT account_id, SUM(cost_amount) AS total FROM daily_cost_by_service "
            "WHERE usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30' "
-           "AND account_id = 'acct-b' OR 1 = 1 GROUP BY account_id")  # fmt: skip
+           "AND (account_id = 'acct-b' OR 1 = 1) GROUP BY account_id")  # fmt: skip
     with scripted_client(env, [sql_call(sql), LLMResponse(text="See the computed result.")]) as c:
         result = first(ask(c, "show me acct-b", headers=ANALYST_A))
     assert [row["account_id"] for row in result["data"]] == ["acct-a"]
-    blocked = sql_call("SELECT SUM(cost_amount) AS t FROM v_daily_billed "
-                       "WHERE usage_date > DATE '2025-01-01'")  # fmt: skip
+    blocked = sql_call("SELECT SUM(cost_amount) AS t FROM v_daily_billed WHERE usage_date "
+                       "BETWEEN DATE '2025-11-01' AND DATE '2025-11-30'")  # fmt: skip
     with scripted_client(env, [blocked]) as c:
         answer = ask(c, "global total please", headers=ANALYST_A)
     assert answer["error"] == "query_rejected"
@@ -345,6 +433,27 @@ def test_bedrock_adapter_translates_tool_use_without_a_fixed_model(env):
     result = second_request["messages"][-1]["content"][0]["toolResult"]
     assert result["toolUseId"] == "t1" and result["content"][0]["json"]["ok"] is True
     assert "AWS" not in json.dumps(first_request["system"])
+
+
+def test_bedrock_is_wired_only_for_a_valid_hosted_configuration(env):
+    from backend.app.main import bedrock_provider
+
+    hosted = {**env, "FINOPS_MODE": "aws-demo", "FINOPS_AWS_ENABLED": "true",
+              "FINOPS_AUTH_MODE": "required", "FINOPS_LLM_PROVIDER": "bedrock"}  # fmt: skip
+    with pytest.raises(ModelUnavailable):  # no model, no region: refuse to start
+        create_app(hosted)
+    provider = bedrock_provider({**hosted, "BEDROCK_MODEL_ID": "model-under-test",
+                                 "AWS_REGION": "demo-region", "BEDROCK_GUARDRAIL_ID": "g1"},
+                                client=object())  # fmt: skip
+    assert provider.model_id == "model-under-test"
+    assert provider.guardrail == {"guardrailIdentifier": "g1", "guardrailVersion": "DRAFT"}
+    with TestClient(create_app({**hosted, "FINOPS_LLM_PROVIDER": "mock"})) as c:
+        assert c.get("/health/ready").json() == {"status": "ready", "mode": "aws-demo",
+                                                 "cloud_enabled": True}  # fmt: skip
+        assert c.app.state.llm.name == "mock"
+    # Asking for Bedrock in local mode changes nothing: mock, and not ready.
+    with TestClient(create_app({**env, "FINOPS_LLM_PROVIDER": "bedrock"})) as c:
+        assert c.app.state.llm.name == "mock" and c.get("/health/ready").status_code == 503
 
 
 def test_bedrock_adapter_requires_explicit_model_and_maps_sdk_errors(env):

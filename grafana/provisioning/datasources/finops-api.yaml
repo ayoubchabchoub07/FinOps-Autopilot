@@ -4,9 +4,13 @@ datasources:
     uid: finops-api
     type: yesoreyeram-infinity-datasource
     access: proxy
-    url: http://api:8000
+    url: $FINOPS_API_URL
     isDefault: true
     editable: false
     jsonData:
+      # none in local-demo; bearerToken when the API runs with FINOPS_AUTH_MODE=required.
+      auth_method: $FINOPS_GRAFANA_AUTH_METHOD
       allowedHosts:
-        - http://api:8000
+        - $FINOPS_API_URL
+    secureJsonData:
+      bearerToken: $FINOPS_GRAFANA_API_TOKEN

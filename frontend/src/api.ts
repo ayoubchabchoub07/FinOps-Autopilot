@@ -18,6 +18,23 @@ export type Loaded<T> =
   | { state: "error"; code: string; reason: string }
   | { state: "ready"; data: T; provenance: Provenance };
 
+// Bearer token for `FINOPS_AUTH_MODE=required`. Kept in memory only: it is never written
+// to localStorage, sessionStorage or a cookie, so it disappears with the tab.
+let token: string | null = null;
+export const AUTH_REQUIRED = "finops:auth-required";
+
+export function setToken(value: string | null): void {
+  token = value && value.trim() ? value.trim() : null;
+}
+
+function authHeaders(): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function askForToken(status: number): void {
+  if (status === 401) window.dispatchEvent(new Event(AUTH_REQUIRED));
+}
+
 export type Query = Record<string, string | number | null | undefined>;
 
 export function buildUrl(path: string, query: Query = {}): string {
@@ -32,6 +49,7 @@ export function buildUrl(path: string, query: Query = {}): string {
 
 async function parse<T>(response: Response): Promise<Loaded<T>> {
   const body = await response.json().catch(() => null);
+  askForToken(response.status);
   if (!response.ok || !body) {
     return {
       state: "error",
@@ -49,7 +67,7 @@ export function useApi<T>(url: string | null): [Loaded<T>, () => void] {
   useEffect(() => {
     if (url === null) return;
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal })
+    fetch(url, { signal: controller.signal, headers: authHeaders() })
       .then((response) => parse<T>(response))
       .then((loaded) => setResult(loaded))
       .catch(() => {
@@ -98,10 +116,11 @@ export async function askAssistant(
 ): Promise<ChatAnswer> {
   const response = await fetch("/api/chat", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ question, session_id: sessionId }),
     signal: AbortSignal.timeout(30000),
   });
+  askForToken(response.status);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()) as ChatAnswer;
 }

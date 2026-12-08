@@ -41,9 +41,29 @@ class FakePreview:
 
 
 class FakeExecutor:
-    def __init__(self, status="UPDATE_COMPLETE"):
-        self.status, self.executed = status, []
+    """Reads the current Change Set from the same store as the preview, then executes."""
+
+    def __init__(self, status="UPDATE_COMPLETE", source=None):
+        self.status, self.executed, self.source = status, [], source
+
+    def describe_change_set(self, change_set_arn):
+        created = self.source.created if self.source else []
+        return next((dict(item) for item in created if item["arn"] == change_set_arn), {})
 
     def execute_change_set(self, change_set_arn):
         self.executed.append(change_set_arn)
         return {"status": self.status}
+
+
+class FakeApprovals:
+    """Stands for the trusted approval record (reviewers of a protected environment)."""
+
+    def __init__(self):
+        self.records = {}
+
+    def approve(self, change_set_arn, approver, approved=True):
+        self.records[change_set_arn] = {"approved": approved, "approver": approver,
+                                        "change_set_arn": change_set_arn}  # fmt: skip
+
+    def get_approval(self, change_set_arn):
+        return dict(self.records.get(change_set_arn, {}))

@@ -8,10 +8,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from backend.app.assistant.sql_guard import GuardContext, QueryRejected, validate
 from backend.app.core.config import Principal
 from backend.app.services import finops
-from backend.app.services.store import DataUnavailable, Store
+from backend.app.services.store import DataUnavailable, QueryTimeout, Store
 from data.analytics import kpis
 
 ROW_LIMIT = 50
+QUERY_TIMEOUT_SECONDS = 10
 
 
 class _Strict(BaseModel):
@@ -84,7 +85,7 @@ def _template(store: Store, who: Principal, request: RunQueryInput) -> dict:
         month = end.strftime("%Y-%m")
         data = [row for row in rows if row["period_month"] == month]
         return _result("run_athena_query", data, period={"month": month}, store=store, path="A",
-                       template=name, engine="duckdb-local", truncated=False)  # fmt: skip
+                       template=name, engine=store.engine, truncated=False)  # fmt: skip
     group = {"total_spend": "day", "top_services": "service", "daily_trend": "day",
              "spend_by_account": "account"}[name]  # fmt: skip
     answer = finops.costs(store, who, start, end, group, params.service, params.account,
@@ -100,7 +101,7 @@ def _template(store: Store, who: Principal, request: RunQueryInput) -> dict:
         return _result("run_athena_query", None, "insufficient_data", "no observed cost in period",
                        period, store, path="A", template=name)  # fmt: skip
     return _result("run_athena_query", data, period=period, store=store, path="A", template=name,
-                   engine="duckdb-local", row_limit=ROW_LIMIT,
+                   engine=store.engine, row_limit=ROW_LIMIT,
                    truncated=isinstance(data, list) and len(rows) > len(data))  # fmt: skip
 
 
@@ -109,17 +110,21 @@ def _generated(store: Store, who: Principal, sql: str) -> dict:
     context = GuardContext(settings.data_source, settings.adapter, settings.roles,
                            settings.currency, settings.cost_basis, who.accounts)  # fmt: skip
     try:
-        query = validate(sql, context)
+        query = validate(sql, context, store.dialect)
     except QueryRejected as exc:
         return _result("run_athena_query", None, "query_rejected", exc.reason, store=store,
                        path="B")  # fmt: skip
-    rows = store.query(query.sql)
+    try:
+        rows = store.query(query.sql, timeout=QUERY_TIMEOUT_SECONDS, dialect=store.dialect)
+    except QueryTimeout:
+        return _result("run_athena_query", None, "tool_failed", "query_timeout", store=store,
+                       path="B", tables=query.tables)  # fmt: skip
     data = finops.plain(rows[:ROW_LIMIT])
     if not rows or all(value is None for row in rows for value in row.values()):
         return _result("run_athena_query", None, "insufficient_data", "query returned no value",
                        store=store, path="B", tables=query.tables)  # fmt: skip
     return _result("run_athena_query", data, period={"from": "usage_date filter in validated SQL"},
-                   store=store, path="B", engine="duckdb-local", tables=query.tables,
+                   store=store, path="B", engine=store.engine, tables=query.tables,
                    row_limit=ROW_LIMIT, truncated=len(rows) > ROW_LIMIT)  # fmt: skip
 
 

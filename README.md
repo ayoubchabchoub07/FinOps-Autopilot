@@ -26,6 +26,11 @@ données SYNTHETIC/DEMO. Aucun déploiement AWS n'a été effectué.**
 | B15 agent : PR et Change Sets | PARTIAL : simulé sur doubles de test | [B15](docs/evidence/B15.md) |
 | B16 validation finale | PARTIAL : dossier local, sans preuve AWS | [B16](docs/evidence/B16.md) |
 
+**Passation AWS :** tout ce qui reste à faire demande un compte AWS. Les étapes, les
+décisions préalables et le code encore à écrire sont dans le
+[guide de déploiement](docs/operations/aws-deployment.md). Correctifs de sécurité du
+8 décembre 2026 : [preuves](docs/evidence/ADR-015-revisions.md).
+
 ## Démarrage rapide — toute la plateforme en local
 
 Prérequis : Python 3.13, uv, Node 22, Docker Desktop démarré. Sous PowerShell,

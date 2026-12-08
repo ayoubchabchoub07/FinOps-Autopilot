@@ -93,3 +93,15 @@ cases:
         Http:
           Type: AWS::ElasticLoadBalancingV2::Listener
           Properties: {Protocol: HTTP, Port: 80}
+  - name: ECS service with ECS Exec enabled and no load balancer
+    expect_fail: ecs_service_is_fenced
+    template:
+      Resources:
+        Service:
+          Type: AWS::ECS::Service
+          Properties:
+            EnableExecuteCommand: true
+            NetworkConfiguration:
+              AwsvpcConfiguration:
+                AssignPublicIp: ENABLED
+                SecurityGroups: [sg-demo]

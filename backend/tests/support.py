@@ -189,7 +189,8 @@ def environment(tmp_path: Path, **overrides) -> dict:
     }))  # fmt: skip
     return {"FINOPS_CURATED_ROOT": str(curated), "FINOPS_CURATED_RUN_ID": run_id,
             "FINOPS_ML_ROOT": str(ml), "FINOPS_ML_RUN_ID": ml_run, "FINOPS_ROLES": "train,test",
-            "FINOPS_API_TOKENS_FILE": str(tokens), **overrides}  # fmt: skip
+            "FINOPS_API_TOKENS_FILE": str(tokens), "FINOPS_AUTH_MODE": "local-demo",
+            **overrides}  # fmt: skip
 
 
 ADMIN = {"Authorization": "Bearer token-admin-0123456789abcdef"}

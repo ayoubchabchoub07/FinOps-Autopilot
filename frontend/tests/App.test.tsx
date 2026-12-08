@@ -100,6 +100,36 @@ test("overview shows controlled KPIs, demo label and navigation", async () => {
   expect(screen.getByText(/Source :/)).toHaveTextContent("SYNTHETIC/DEMO");
 });
 
+test("a protected API asks for a token and sends it as a bearer header", async () => {
+  const seen: (string | undefined)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_input: string, init?: RequestInit) => {
+      const header = (init?.headers as Record<string, string> | undefined)
+        ?.Authorization;
+      seen.push(header);
+      return header === "Bearer secret-token-0123456789abcdef"
+        ? { ok: true, status: 200, json: async () => ok(overview).body }
+        : {
+            ok: false,
+            status: 401,
+            json: async () => ({ detail: { error: "unauthorized" } }),
+          };
+    }),
+  );
+  render(<App />);
+  const form = await screen.findByRole("form", { name: "Connexion" });
+  fireEvent.change(within(form).getByLabelText(/jeton/), {
+    target: { value: " secret-token-0123456789abcdef " },
+  });
+  fireEvent.submit(form);
+  expect(await screen.findByText("Dépense du mois (MTD)")).toBeInTheDocument();
+  expect(screen.queryByRole("form", { name: "Connexion" })).toBeNull();
+  expect(seen[0]).toBeUndefined();
+  expect(seen.at(-1)).toBe("Bearer secret-token-0123456789abcdef");
+  expect(window.localStorage.length + window.sessionStorage.length).toBe(0);
+});
+
 test("pipeline error shows no figure and allows a retry", async () => {
   let attempt = 0;
   serve({

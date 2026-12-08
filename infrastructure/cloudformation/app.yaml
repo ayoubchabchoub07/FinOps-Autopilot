@@ -24,8 +24,8 @@ Parameters:
     Description: ACM certificate for HTTPS. There is no plain-HTTP application listener.
   AllowedIngressCidr:
     Type: String
-    AllowedPattern: "^(?!0\\.0\\.0\\.0/0$).+/[0-9]{1,2}$"
-    Description: Client range allowed to reach the load balancer. 0.0.0.0/0 is refused.
+    AllowedPattern: "^(?!0\\.0\\.0\\.0/)([0-9]{1,3}\\.){3}[0-9]{1,3}/([89]|[12][0-9]|3[0-2])$"
+    Description: Client range allowed to reach the load balancer, /8 or narrower. Any 0.0.0.0/n is refused.
   ApiImage:
     Type: String
   WebImage:
@@ -42,6 +42,22 @@ Parameters:
     Description: Secrets Manager secret holding the API token file (never a template value).
   GrafanaAdminSecretArn:
     Type: String
+  GrafanaApiTokenSecretArn:
+    Type: String
+    Description: Secret holding the API bearer token Grafana uses (one entry of the token file).
+  BedrockModelId:
+    Type: String
+    Description: Identifier of the single model approved under G05. No default on purpose.
+  CuratedRunId:
+    Type: String
+    Description: Identifier of the CURATED snapshot the application serves.
+  MlResultsLocation:
+    Type: String
+    AllowedPattern: "^s3://.+$"
+    Description: S3 prefix holding runs/<run id>/ of the ML outputs.
+  MlRunId:
+    Type: String
+    Description: Identifier of the ML run the application serves.
   LogRetentionDays:
     Type: Number
     Default: 14
@@ -225,7 +241,7 @@ Resources:
             Statement:
               - Effect: Allow
                 Action: secretsmanager:GetSecretValue
-                Resource: [!Ref ApiTokensSecretArn, !Ref GrafanaAdminSecretArn]
+                Resource: [!Ref ApiTokensSecretArn, !Ref GrafanaAdminSecretArn, !Ref GrafanaApiTokenSecretArn]
 
   TaskRole:
     Type: AWS::IAM::Role
@@ -256,6 +272,10 @@ Resources:
           Image: !Ref WebImage
           Essential: true
           PortMappings: [{ContainerPort: 8080, Protocol: tcp}]
+          # Containers of one Fargate task share localhost; Compose service names do not exist here.
+          Environment:
+            - {Name: API_UPSTREAM, Value: "127.0.0.1:8000"}
+            - {Name: GRAFANA_UPSTREAM, Value: "127.0.0.1:3000"}
           ReadonlyRootFilesystem: false
           LogConfiguration:
             LogDriver: awslogs
@@ -270,6 +290,17 @@ Resources:
             - {Name: FINOPS_MODE, Value: aws-demo}
             - {Name: FINOPS_AUTH_MODE, Value: required}
             - {Name: FINOPS_AWS_ENABLED, Value: "true"}
+            - {Name: FINOPS_LLM_PROVIDER, Value: bedrock}
+            - {Name: FINOPS_STORE, Value: athena}
+            - Name: FINOPS_ATHENA_WORKGROUP
+              Value: !ImportValue {"Fn::Sub": "${Project}-${Environment}-athena-workgroup"}
+            - Name: FINOPS_ATHENA_DATABASE
+              Value: !ImportValue {"Fn::Sub": "${Project}-${Environment}-glue-database"}
+            - {Name: FINOPS_CURATED_RUN_ID, Value: !Ref CuratedRunId}
+            - {Name: FINOPS_ML_ROOT, Value: !Ref MlResultsLocation}
+            - {Name: FINOPS_ML_RUN_ID, Value: !Ref MlRunId}
+            - {Name: AWS_REGION, Value: !Ref AWS::Region}
+            - {Name: BEDROCK_MODEL_ID, Value: !Ref BedrockModelId}
           Secrets:
             - {Name: FINOPS_API_TOKENS_JSON, ValueFrom: !Ref ApiTokensSecretArn}
           LogConfiguration:
@@ -285,8 +316,12 @@ Resources:
             - {Name: GF_AUTH_ANONYMOUS_ENABLED, Value: "false"}
             - {Name: GF_USERS_ALLOW_SIGN_UP, Value: "false"}
             - {Name: GF_SERVER_SERVE_FROM_SUB_PATH, Value: "true"}
+            - {Name: GF_SERVER_ROOT_URL, Value: !Sub "https://${LoadBalancer.DNSName}/grafana/"}
+            - {Name: FINOPS_API_URL, Value: "http://127.0.0.1:8000"}
+            - {Name: FINOPS_GRAFANA_AUTH_METHOD, Value: bearerToken}
           Secrets:
             - {Name: GF_SECURITY_ADMIN_PASSWORD, ValueFrom: !Ref GrafanaAdminSecretArn}
+            - {Name: FINOPS_GRAFANA_API_TOKEN, ValueFrom: !Ref GrafanaApiTokenSecretArn}
           LogConfiguration:
             LogDriver: awslogs
             Options:

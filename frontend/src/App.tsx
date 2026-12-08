@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { AUTH_REQUIRED, setToken } from "./api";
 import Anomalies from "./pages/Anomalies";
 import Assistant from "./pages/Assistant";
 import CostExplorer from "./pages/CostExplorer";
@@ -35,6 +36,22 @@ export default function App() {
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
+  // The API answers 401 when it runs with FINOPS_AUTH_MODE=required: ask for a token,
+  // keep it in memory, then reload the current page with it.
+  const [needsToken, setNeedsToken] = useState(false);
+  const [session, setSession] = useState(0);
+  useEffect(() => {
+    const onRequired = () => setNeedsToken(true);
+    window.addEventListener(AUTH_REQUIRED, onRequired);
+    return () => window.removeEventListener(AUTH_REQUIRED, onRequired);
+  }, []);
+  const signIn = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const field = event.currentTarget.elements.namedItem("token");
+    setToken(field instanceof HTMLInputElement ? field.value : null);
+    setNeedsToken(false);
+    setSession((value) => value + 1);
+  };
   const active = PAGES.find((entry) => entry.id === page) ?? PAGES[0];
   return (
     <div className="viz-root shell">
@@ -58,7 +75,22 @@ export default function App() {
         ))}
         <a href="/grafana/">Grafana ↗</a>
       </nav>
-      <main>{active.view()}</main>
+      {needsToken && (
+        <form className="notice error" onSubmit={signIn} aria-label="Connexion">
+          <label htmlFor="api-token">
+            Accès protégé : saisissez votre jeton d’accès à l’API.
+          </label>{" "}
+          <input
+            id="api-token"
+            name="token"
+            type="password"
+            autoComplete="off"
+            required
+          />{" "}
+          <button type="submit">Se connecter</button>
+        </form>
+      )}
+      <main key={session}>{active.view()}</main>
       <footer>
         FinOps Autopilot · environnement local · aucune donnée AWS réelle
       </footer>

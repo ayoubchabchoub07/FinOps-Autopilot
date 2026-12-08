@@ -30,6 +30,18 @@ proposal.deny contains "below_minimum_size" if not input.change.to in input.poli
 
 proposal.deny contains "unauthorized_requester" if not input.authorization.requested_by in input.policy.proposers
 
+# The agent may only shrink: the target must come strictly before the source in size_order.
+# Any missing field leaves is_downsize undefined, which denies.
+proposal.deny contains "not_a_downsize" if not is_downsize
+
+is_downsize if {
+	some i, source in input.policy.size_order
+	source == input.change.from
+	some j, target in input.policy.size_order
+	target == input.change.to
+	j < i
+}
+
 # ---------------------------------------------------------------- execution (Change Set may run)
 default execution.allow := false
 

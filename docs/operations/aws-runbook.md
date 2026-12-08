@@ -46,14 +46,15 @@ de `EXECUTE`).
 
 ## 4. Ce qui reste à écrire avant B11
 
-Ces éléments sont **absents du dépôt** et bloquent une exécution réelle :
+Voir le guide de passation [aws-deployment.md](aws-deployment.md), qui fait foi.
+Ces éléments sont **absents du dépôt** et bloquent une exécution réelle (état au
+2026-12-08 ; la lecture des jetons depuis un secret et le câblage Bedrock sont faits) :
 
 - points d'entrée Glue `glue_raw_to_clean.py` / `glue_clean_to_curated.py` qui appellent
   les transformations partagées `data.etl` ;
-- adaptateur Athena côté API (l'application lit aujourd'hui DuckDB local) ;
-- conteneur d'entraînement SageMaker pour `ml.run` ;
-- lecture du fichier de jetons depuis Secrets Manager ;
-- datasource Athena de Grafana (le plugin s'installe par argument de build).
+- datasource Athena de Grafana (le plugin s'installe par argument de build) ;
+- les orchestrateurs `data/etl` travaillent sur disque local : leur couche d'accès est à
+  adapter à S3 avant d'écrire les points d'entrée Glue.
 
 ## 5. Activation et arrêt de l'application
 

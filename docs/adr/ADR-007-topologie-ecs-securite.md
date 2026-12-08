@@ -21,6 +21,56 @@ Compose local ; ECS Fargate avec répartition Web/API/Grafana à définir. Compa
 Il s'agit d'une cible de développement ; aucun composant correspondant n'est
 implémenté par B00 et aucune donnée ou métrique n'est inventée.
 
+## Proposition réseau reprise d'ADR-015 (ajout du 2026-12-08)
+
+Le template `infrastructure/cloudformation/app.yaml` (jamais déployé) propose l'option A.
+Ce choix était consigné au point 12 d'ADR-015 ; il relève de ce gate et est déplacé ici.
+
+**Ce que le template fait :** deux sous-réseaux publics, une tâche Fargate avec IP
+publique, entrée limitée au port 8080 depuis le groupe de sécurité de l'ALB, ALB en HTTPS
+seul sur une plage cliente obligatoire. La sortie Internet est nécessaire (ECR, CloudWatch
+Logs, Secrets Manager, Athena, Glue, S3, Bedrock) et passe par l'IP publique de la tâche.
+Glue, Step Functions et SageMaker ne sont pas placés dans le VPC.
+
+**Comparaison de coûts.** Ordres de grandeur seulement : prix catalogue publics de
+`us-east-1` cités de mémoire, **non vérifiés dans ce dépôt**, pour 730 heures. À refaire
+dans AWS Pricing Calculator pour la région de G04 avant toute décision.
+
+| Option | Coût fixe réseau / mois | Coût variable | Sécurité et exploitation |
+|---|---:|---|---|
+| A — sous-réseaux publics, IP publique sur la tâche | ≈ 3,65 USD (1 IPv4 publique, seulement quand la tâche tourne) | aucun | Le groupe de sécurité est la seule barrière devant la tâche ; rien à exploiter en plus |
+| B — sous-réseaux privés + 1 NAT Gateway | ≈ 36,50 USD (32,85 NAT + 3,65 IPv4), dû tant que la stack existe | ≈ 0,045 USD/Go traité | Tâche sans IP publique ; une seule zone pour le NAT (le double pour deux) |
+| C — sous-réseaux privés + endpoints VPC | ≈ 51 USD pour 7 endpoints d'interface dans 1 zone, ≈ 102 USD dans 2 zones ; S3 par endpoint passerelle gratuit | ≈ 0,01 USD/Go | Aucune sortie Internet ; liste d'endpoints à maintenir (ecr.api, ecr.dkr, logs, secretsmanager, athena, glue, bedrock-runtime) |
+
+Commun aux trois : ALB ≈ 16,40 USD/mois plus l'usage, et ≈ 7,30 USD pour ses deux IPv4
+publiques, dus même avec `DesiredCount` à 0.
+
+**Lecture proposée, non décidée :** pour une démonstration de quelques heures ou jours,
+A est l'option la moins chère et la seule sans coût fixe à l'arrêt des tâches. B ou C se
+justifient si l'application reste exposée durablement ou traite des données réelles.
+
+**Corrigé le 2026-12-08 (vérifié localement, jamais sur AWS) :**
+
+- Les cibles de `nginx` et de la datasource Grafana sont des variables ; `app.yaml` les
+  règle sur `127.0.0.1`, seule adresse commune aux conteneurs d'une tâche Fargate.
+- Grafana envoie un jeton à l'API (secret `GrafanaApiTokenSecretArn`) ; le frontend
+  demande le sien à l'utilisateur. Vérifié sur la stack locale en mode `required`.
+- `AllowedIngressCidr` refuse tout `0.0.0.0/n` et tout préfixe plus large que /8.
+- Règle Guard `ecs_service_is_fenced` : groupe de sécurité, load balancer, ECS Exec désactivé.
+- Le fournisseur Bedrock est construit quand `FINOPS_MODE=aws-demo` avec jeton obligatoire.
+
+**Reste à régler avant d'approuver l'option A :**
+
+- Un rôle de service CloudFormation est écrit dans `foundation.yaml` (services entiers,
+  limités à la région et aux rôles IAM nommés d'après le projet). Jamais essayé : à
+  resserrer après un premier déploiement réussi.
+- L'accès Athena et la lecture des résultats ML depuis S3 sont écrits et testés sur des
+  doubles seulement ; aucune requête n'a tourné sur le service.
+- Le mécanisme d'identité (jetons statiques ou OIDC sur l'ALB) reste à choisir.
+- Grafana sur AWS : passer par l'API (mêmes formules, mêmes filtres de compte) ou lire
+  Athena directement (contourne les deux) ?
+- Refaire la comparaison de coûts avec les prix de la région retenue.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir

@@ -77,10 +77,94 @@ Resources:
                   - cloudformation:ValidateTemplate
                   - cloudformation:ListChangeSets
                 Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${Project}-*-${Environment}/*
+              - Sid: HandTheServiceRoleToCloudFormationOnly
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt CloudFormationServiceRole.Arn
+                Condition:
+                  StringEquals: {"iam:PassedToService": cloudformation.amazonaws.com}
               - Effect: Deny
                 Action:
                   - cloudformation:ExecuteChangeSet
                   - cloudformation:DeleteStack
+                Resource: "*"
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  CloudFormationServiceRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: >-
+        Assumed by CloudFormation only, to create and update the project stacks. Humans and
+        GitHub never hold these permissions: the preview role passes this role to a Change
+        Set, the deploy role executes that Change Set. NOT VERIFIED ON AWS: narrow the
+        service list after the first successful deployment.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: cloudformation.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: project-stacks
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: RegionalServicesUsedByTheStacks
+                Effect: Allow
+                Action:
+                  - s3:*
+                  - glue:*
+                  - athena:*
+                  - states:*
+                  - scheduler:*
+                  - logs:*
+                  - ecr:*
+                  - ecs:*
+                  - ec2:*
+                  - elasticloadbalancing:*
+                  - sagemaker:*
+                  - ssm:GetParameters
+                Resource: "*"
+                Condition:
+                  StringEquals: {"aws:RequestedRegion": !Ref AWS::Region}
+              - Sid: ProjectRolesAndPoliciesOnly
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:PassRole
+                  - iam:CreatePolicy
+                  - iam:DeletePolicy
+                  - iam:GetPolicy
+                  - iam:GetPolicyVersion
+                  - iam:CreatePolicyVersion
+                  - iam:DeletePolicyVersion
+                  - iam:ListPolicyVersions
+                Resource:
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${Project}-*
+                  - !Sub arn:${AWS::Partition}:iam::${AWS::AccountId}:policy/${Project}-*
+              - Sid: NoIdentityOrAccountAdministration
+                Effect: Deny
+                Action:
+                  - iam:CreateUser
+                  - iam:CreateAccessKey
+                  - iam:CreateLoginProfile
+                  - organizations:*
+                  - account:*
                 Resource: "*"
       Tags:
         - {Key: Project, Value: !Ref Project}
@@ -195,6 +279,8 @@ Outputs:
     Value: !GetAtt PreviewRole.Arn
   DeployRoleArn:
     Value: !GetAtt DeployRole.Arn
+  CloudFormationServiceRoleArn:
+    Value: !GetAtt CloudFormationServiceRole.Arn
   ApiRepositoryUri:
     Value: !GetAtt ApiRepository.RepositoryUri
   WebRepositoryUri:

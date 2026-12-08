@@ -55,6 +55,7 @@ jobs:
             --template-body "file://infrastructure/cloudformation/${{ inputs.stack }}.yaml" \
             --parameters "file://infrastructure/parameters/${{ inputs.stack }}.${{ inputs.environment_name }}.json" \
             --capabilities CAPABILITY_NAMED_IAM \
+            --role-arn "${{ vars.AWS_CFN_SERVICE_ROLE_ARN }}" \
             --tags Key=CommitSha,Value=${{ github.sha }} \
             --query Id --output text | tee arn.txt
           aws cloudformation wait change-set-create-complete --stack-name "$STACK" --change-set-name "$NAME"

@@ -1,6 +1,7 @@
 """B07: API contract against a hand-computed fixture (see backend/tests/support.py)."""
 
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -145,6 +146,35 @@ def test_unknown_token_and_required_mode_are_refused(client, tmp_path):
         assert strict_client.get("/health/live").status_code == 200
 
 
+def test_authentication_is_required_unless_local_demo_is_chosen(tmp_path):
+    env = environment(tmp_path)
+    del env["FINOPS_AUTH_MODE"]
+    with TestClient(create_app(env)) as default:
+        assert default.get("/meta").status_code == 401
+        assert default.get("/meta", headers=ADMIN).status_code == 200
+        assert default.get("/docs").status_code == 404
+        assert default.get("/openapi.json").status_code == 404
+    with TestClient(create_app({})) as bare:
+        assert bare.get("/kpis/overview").status_code == 401
+
+
+@pytest.mark.parametrize("cloud", [{"FINOPS_MODE": "aws-demo"}, {"FINOPS_AWS_ENABLED": "true"}])
+def test_local_demo_is_refused_outside_local_mode(tmp_path, cloud):
+    with pytest.raises(ValueError, match="local-demo is only allowed"):
+        create_app({**environment(tmp_path), **cloud})
+
+
+def test_tokens_can_come_from_an_injected_secret(tmp_path):
+    env = environment(tmp_path, FINOPS_AUTH_MODE="required", FINOPS_MODE="aws-demo")
+    document = Path(env.pop("FINOPS_API_TOKENS_FILE")).read_text()
+    with TestClient(create_app({**env, "FINOPS_API_TOKENS_JSON": document})) as hosted:
+        assert hosted.get("/meta").status_code == 401
+        assert hosted.get("/meta", headers=ADMIN).status_code == 200
+        assert hosted.get("/meta", headers=ANALYST_A).json()["data"]["accounts"] == ["acct-a"]
+    with pytest.raises(ValueError, match="not both"):
+        create_app({**env, "FINOPS_API_TOKENS_FILE": "x", "FINOPS_API_TOKENS_JSON": document})
+
+
 def test_invalid_input_is_rejected(client):
     assert client.get("/costs", params={"start": "x", "end": "2025-11-30"}).status_code == 422
     assert (
@@ -155,7 +185,7 @@ def test_invalid_input_is_rejected(client):
 
 
 def test_pipeline_error_gives_503_and_no_figures():
-    with TestClient(create_app({})) as bare:
+    with TestClient(create_app({"FINOPS_AUTH_MODE": "local-demo"})) as bare:
         response = bare.get("/kpis/overview")
         assert response.status_code == 503
         assert response.json() == {"error": "data_unavailable",

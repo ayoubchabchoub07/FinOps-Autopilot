@@ -3,7 +3,10 @@
 Nothing here can change AWS on its own:
   * the only change it can write is ONE allowlisted parameter value in a parameter file;
   * three separate clients stand for three separate roles (PR, preview, execute);
-  * `execute` refuses unless every fail-closed condition of the gate holds.
+  * `execute` refuses unless every fail-closed condition of the gate holds. It trusts
+    nothing it remembers: the proposal gate is evaluated again with the current policy,
+    the Change Set is read again, and the approval comes from a separate trusted record,
+    never from the caller.
 The clients are interfaces. The repository ships test doubles only (agent/proposals/fakes.py);
 real GitHub/CloudFormation clients require gate G08 and are not implemented.
 """
@@ -31,7 +34,15 @@ class PreviewClient(Protocol):
 
 
 class ExecuteClient(Protocol):
+    def describe_change_set(self, change_set_arn: str) -> dict: ...
     def execute_change_set(self, change_set_arn: str) -> dict: ...
+
+
+class ApprovalClient(Protocol):
+    """Who approved which Change Set, as recorded by a system the agent cannot write to
+    (for example the reviewers of a protected GitHub environment)."""
+
+    def get_approval(self, change_set_arn: str) -> dict: ...
 
 
 class Blocked(Exception):
@@ -57,6 +68,7 @@ class Proposal:
     approval_status: str = "pending"
     execution_status: str = "not_executed"
     history: list[str] = field(default_factory=list)
+    gate_input: dict | None = None
 
 
 def digest(parameters: dict) -> str:
@@ -93,9 +105,13 @@ def build_change(recommendation: dict, policy: dict, root: Path) -> tuple[str, s
 
 class Workflow:
     def __init__(self, policy: dict, root: Path, pull_requests: PullRequestClient,
-                 preview: PreviewClient, executor: ExecuteClient):  # fmt: skip
+                 preview: PreviewClient, executor: ExecuteClient, approvals: ApprovalClient,
+                 template_checks):  # fmt: skip
+        """`template_checks()` returns the list of failed template/policy checks (cfn-lint,
+        cfn-guard, OPA); see agent.proposals.checks. No pull request is opened if any fails."""
         self.policy, self.root = policy, root
         self.pull_requests, self.preview_client, self.executor = pull_requests, preview, executor
+        self.approvals, self.template_checks = approvals, template_checks
 
     def propose(self, recommendation: dict, resource: dict, requested_by: str) -> Proposal:
         """Evaluate policies; open a PR only when nothing denies. Never touches AWS."""
@@ -110,9 +126,25 @@ class Workflow:
             "policy": self.policy,
         }  # fmt: skip
         denials = proposal_denials(payload)
+        # The finding and the inventory entry must describe the same resource and stack,
+        # and the policy must name the one logical resource this change may touch.
+        stack, resource_id = recommendation.get("stack_id"), recommendation.get("resource_id")
+        if resource_id != resource.get("resource_id") or stack != resource.get(
+            "cloudformation_stack_id"
+        ):
+            denials.add("resource_mismatch")
+        logical_id = ((self.policy.get("stack_resources") or {}).get(stack) or {}).get(resource_id)
+        if not logical_id:
+            denials.add("unmanaged_stack")
         proposal = Proposal(recommendation["recommendation_id"], recommendation["resource_id"],
-                            recommendation.get("stack_id") or "", change, {}, "",
-                            ["DemoInstance"])  # fmt: skip
+                            stack or "", change, {}, "",
+                            [logical_id] if logical_id else [])  # fmt: skip
+        proposal.gate_input = {key: value for key, value in payload.items() if key != "policy"}
+        if not denials:
+            failed = self.template_checks()
+            if failed:
+                denials.add("template_checks_failed")
+                proposal.history.append("template checks failed: " + ", ".join(failed))
         if not denials:
             try:
                 path, text, diff, parameters = build_change(recommendation, self.policy, self.root)
@@ -167,16 +199,28 @@ class Workflow:
         proposal.history.append("change set created: " + json.dumps(summary, sort_keys=True))
         return summary
 
-    def execute(self, proposal: Proposal, approval: dict) -> dict:
-        """Run the Change Set only if every gate condition holds; otherwise raise Blocked."""
+    def execute(self, proposal: Proposal) -> dict:
+        """Run the Change Set only if every gate condition holds now; otherwise raise Blocked.
+
+        Re-evaluated at this moment: the proposal gate (current policy), the pull request,
+        the Change Set as CloudFormation reports it, and the approval record.
+        """
+        arn = (proposal.change_set or {}).get("arn")
+        current = self.executor.describe_change_set(arn) if arn else {}
+        approval = self.approvals.get_approval(arn) if arn else {}
+        still_allowed = (
+            proposal.policy_result == "allow"
+            and proposal.gate_input is not None
+            and not proposal_denials({**proposal.gate_input, "policy": self.policy})
+        )
         payload = {
-            "proposal_policy_result": proposal.policy_result,
+            "proposal_policy_result": "allow" if still_allowed else "deny",
             "proposal": {"stack_id": proposal.stack_id,
                          "parameters_digest": proposal.parameters_digest,
                          "expected_logical_ids": proposal.expected_logical_ids},
             "pull_request": self.pull_requests.get_pull_request(proposal.pull_request_url)
             if proposal.pull_request_url else {},
-            "change_set": proposal.change_set or {},
+            "change_set": current,
             "approval": approval,
             "policy": self.policy,
         }  # fmt: skip
@@ -187,7 +231,7 @@ class Workflow:
             raise Blocked(denials)
         proposal.approval_status, proposal.proposal_status = "approved", "approved"
         proposal.execution_status = "running"
-        result = self.executor.execute_change_set(proposal.change_set["arn"])
+        result = self.executor.execute_change_set(arn)
         succeeded = result.get("status") == "UPDATE_COMPLETE"
         proposal.execution_status = "succeeded" if succeeded else "failed"
         proposal.proposal_status = "executed" if succeeded else "blocked"

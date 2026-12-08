@@ -45,6 +45,11 @@
     "GrafanaImage": "REPLACE_ECR_IMAGE_DIGEST",
     "DesiredCount": "0",
     "ApiTokensSecretArn": "REPLACE_SECRET_ARN",
-    "GrafanaAdminSecretArn": "REPLACE_SECRET_ARN"
+    "GrafanaAdminSecretArn": "REPLACE_SECRET_ARN",
+    "GrafanaApiTokenSecretArn": "REPLACE_SECRET_ARN",
+    "BedrockModelId": "REPLACE_WITH_MODEL_APPROVED_UNDER_G05",
+    "CuratedRunId": "REPLACE_WITH_CURATED_RUN_ID",
+    "MlResultsLocation": "s3://REPLACE_DATA_LAKE_BUCKET/ml/predictions",
+    "MlRunId": "REPLACE_WITH_ML_RUN_ID"
   }
 }

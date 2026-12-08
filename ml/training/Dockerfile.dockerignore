@@ -1,0 +1,11 @@
+**
+!ml/
+!ml/**
+!data/
+!data/analytics/**
+!data/contracts/**
+!data/adapters/**
+!data/generators/**
+ml/tests/
+**/__pycache__/
+**/*.pyc

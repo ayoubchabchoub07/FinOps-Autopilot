@@ -46,6 +46,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -97,6 +108,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -150,6 +172,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -202,6 +235,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -255,6 +299,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -308,6 +363,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -361,6 +427,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -413,6 +490,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -466,6 +554,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -519,6 +618,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -572,6 +682,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -623,6 +744,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -676,6 +808,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -729,11 +872,214 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
    "expected_deny": [
-    "below_minimum_size"
+    "below_minimum_size",
+    "not_a_downsize"
+   ]
+  },
+  {
+   "name": "same size is not a downsize",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "large"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
+     }
+    }
+   },
+   "expected_deny": [
+    "not_a_downsize"
+   ]
+  },
+  {
+   "name": "upsize is refused",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "small",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
+     }
+    }
+   },
+   "expected_deny": [
+    "not_a_downsize"
+   ]
+  },
+  {
+   "name": "source size missing",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
+     }
+    }
+   },
+   "expected_deny": [
+    "not_a_downsize"
    ]
   },
   {
@@ -782,6 +1128,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -830,12 +1187,24 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
    "expected_deny": [
     "below_minimum_size",
-    "change_not_allowlisted"
+    "change_not_allowlisted",
+    "not_a_downsize"
    ]
   }
  ],
@@ -897,6 +1266,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -959,6 +1339,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1023,6 +1414,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1087,6 +1489,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1151,6 +1564,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1215,6 +1639,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1279,6 +1714,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1343,6 +1789,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1407,6 +1864,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1471,6 +1939,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1540,6 +2019,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1598,6 +2088,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1655,6 +2156,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1715,6 +2227,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1780,6 +2303,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1844,6 +2378,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },
@@ -1908,6 +2453,17 @@
      ],
      "parameter_files": {
       "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     },
+     "size_order": [
+      "small",
+      "medium",
+      "large",
+      "xlarge"
+     ],
+     "stack_resources": {
+      "demo-stack-optimizable": {
+       "i-demo-dev-idle": "DemoInstance"
+      }
      }
     }
    },

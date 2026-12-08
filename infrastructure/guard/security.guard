@@ -44,6 +44,17 @@ rule no_world_open_ingress when %security_groups !empty {
     }
 }
 
+let ecs_services = Resources.*[ Type == 'AWS::ECS::Service' ]
+
+rule ecs_service_is_fenced when %ecs_services !empty {
+    %ecs_services.Properties.NetworkConfiguration.AwsvpcConfiguration.SecurityGroups !empty
+        <<ECS services must declare their security groups>>
+    %ecs_services.Properties.EnableExecuteCommand == false
+        <<ECS Exec must stay disabled>>
+    %ecs_services.Properties.LoadBalancers !empty
+        <<ECS services are only reachable through a load balancer>>
+}
+
 rule iam_role_no_full_wildcard when %roles !empty {
     %roles[ Properties.Policies exists ].Properties.Policies[*].PolicyDocument.Statement[ Effect == 'Allow' ] {
         Action[*] != '*' <<IAM Allow statements must not use Action "*">>

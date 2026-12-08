@@ -43,6 +43,10 @@ def proposal_denials(payload: dict) -> set[str]:
         deny.add("change_not_allowlisted")
     if _get(payload, "change", "to") not in (policy.get("allowed_instance_types") or []):
         deny.add("below_minimum_size")
+    order = policy.get("size_order") or []
+    source, target = _get(payload, "change", "from"), _get(payload, "change", "to")
+    if source not in order or target not in order or order.index(target) >= order.index(source):
+        deny.add("not_a_downsize")
     requester = _get(payload, "authorization", "requested_by")
     if requester is None or requester not in (policy.get("proposers") or []):
         deny.add("unauthorized_requester")
