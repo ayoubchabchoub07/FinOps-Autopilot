@@ -9,6 +9,18 @@ services:
       FINOPS_MODE: ${FINOPS_MODE:-local}
       FINOPS_AWS_ENABLED: ${FINOPS_AWS_ENABLED:-false}
       FINOPS_LLM_PROVIDER: ${FINOPS_LLM_PROVIDER:-mock}
+      FINOPS_AUTH_MODE: ${FINOPS_AUTH_MODE:-local-demo}
+      # Snapshots are selected explicitly by scripts/pipeline.py (written to .env).
+      FINOPS_CURATED_ROOT: /data/curated
+      FINOPS_CURATED_RUN_ID: ${FINOPS_CURATED_RUN_ID:-}
+      FINOPS_ML_ROOT: /data/ml
+      FINOPS_ML_RUN_ID: ${FINOPS_ML_RUN_ID:-}
+      FINOPS_AS_OF: ${FINOPS_AS_OF:-}
+      FINOPS_RECOMMENDATIONS_PATH: /data/agent/recommendations.json
+    volumes:
+      - ${FINOPS_CURATED_DIR:-./.local/B05-output}:/data/curated:ro
+      - ${FINOPS_ML_DIR:-./.local/ml-output}:/data/ml:ro
+      - ${FINOPS_AGENT_DIR:-./.local/agent-output}:/data/agent:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"]
       interval: 5s
@@ -20,16 +32,20 @@ services:
     networks: [local]
 
   grafana:
-    image: grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    build: ./grafana
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-finops-local}
       GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
       GF_SERVER_ROOT_URL: http://localhost:${FINOPS_WEB_PORT:-18000}/grafana/
       GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      FINOPS_DASHBOARD_TO: ${FINOPS_AS_OF:-2025-12-10}
     secrets: [grafana_admin_password]
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/grafana.ini:/etc/grafana/grafana.ini:ro
+    depends_on:
+      api:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3000/grafana/api/health"]
       interval: 5s

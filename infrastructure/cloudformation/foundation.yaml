@@ -1,0 +1,203 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - foundation. GitHub OIDC roles (preview and deploy are separate),
+  image repositories, cost budget alerts. NOT DEPLOYED: requires gate G04 approval.
+
+Parameters:
+  Project:
+    Type: String
+    Default: finops-autopilot
+  Environment:
+    Type: String
+    AllowedValues: [dev, demo]
+  Owner:
+    Type: String
+  CostCenter:
+    Type: String
+  GitHubOrg:
+    Type: String
+    Description: GitHub organisation or user that owns the repository.
+  GitHubRepo:
+    Type: String
+  CreateOidcProvider:
+    Type: String
+    AllowedValues: ["true", "false"]
+    Default: "false"
+    Description: Set to true only if the account has no GitHub OIDC provider yet.
+  ExistingOidcProviderArn:
+    Type: String
+    Default: ""
+  MonthlyBudgetUsd:
+    Type: Number
+    MinValue: 1
+    Description: Alert threshold only. A budget never stops spending by itself.
+  BudgetEmail:
+    Type: String
+
+Conditions:
+  NewProvider: !Equals [!Ref CreateOidcProvider, "true"]
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: NewProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  PreviewRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Pull requests may create and read Change Sets. Cannot execute them.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !If [NewProvider, !Ref GitHubOidcProvider, !Ref ExistingOidcProviderArn]
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOrg}/${GitHubRepo}:environment:preview
+      Policies:
+        - PolicyName: changeset-preview
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:GetTemplate
+                  - cloudformation:GetTemplateSummary
+                  - cloudformation:ValidateTemplate
+                  - cloudformation:ListChangeSets
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${Project}-*-${Environment}/*
+              - Effect: Deny
+                Action:
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteStack
+                Resource: "*"
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Executes one reviewed Change Set from the protected GitHub environment.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !If [NewProvider, !Ref GitHubOidcProvider, !Ref ExistingOidcProviderArn]
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubOrg}/${GitHubRepo}:environment:deploy-${Environment}
+      Policies:
+        - PolicyName: changeset-execute
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                Resource: !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${Project}-*-${Environment}/*
+              - Effect: Deny
+                Action: cloudformation:DeleteStack
+                Resource: "*"
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  ApiRepository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: !Sub ${Project}/${Environment}/api
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      LifecyclePolicy:
+        LifecyclePolicyText: '{"rules":[{"rulePriority":1,"description":"keep 10 images","selection":{"tagStatus":"any","countType":"imageCountMoreThan","countNumber":10},"action":{"type":"expire"}}]}'
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  WebRepository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: !Sub ${Project}/${Environment}/web
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  GrafanaRepository:
+    Type: AWS::ECR::Repository
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      RepositoryName: !Sub ${Project}/${Environment}/grafana
+      ImageTagMutability: IMMUTABLE
+      EmptyOnDelete: true
+      ImageScanningConfiguration: {ScanOnPush: true}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: !Sub ${Project}-${Environment}-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: {Amount: !Ref MonthlyBudgetUsd, Unit: USD}
+        CostFilters:
+          TagKeyValue: [!Sub "user:Project$${Project}"]
+      NotificationsWithSubscribers:
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
+        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
+          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
+
+Outputs:
+  PreviewRoleArn:
+    Value: !GetAtt PreviewRole.Arn
+  DeployRoleArn:
+    Value: !GetAtt DeployRole.Arn
+  ApiRepositoryUri:
+    Value: !GetAtt ApiRepository.RepositoryUri
+  WebRepositoryUri:
+    Value: !GetAtt WebRepository.RepositoryUri
+  GrafanaRepositoryUri:
+    Value: !GetAtt GrafanaRepository.RepositoryUri

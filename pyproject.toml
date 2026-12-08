@@ -3,16 +3,30 @@ name = "finops-autopilot"
 version = "0.1.0"
 description = "Local foundations for FinOps Autopilot"
 requires-python = ">=3.13,<3.14"
-dependencies = ["fastapi==0.163.1", "uvicorn==0.54.0"]
+dependencies = [
+    "duckdb==1.4.3",
+    "fastapi==0.163.1",
+    "pytz==2025.2",
+    "sqlglot==30.39.0",
+    "uvicorn==0.54.0",
+]
 
 [dependency-groups]
 dev = ["pytest==9.2.0", "httpx2==2.16.2", "ruff==0.17.5", "duckdb==1.4.3", "pytz==2025.2"]
+ml = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "prophet>=1.5.0",
+    "scikit-learn>=1.9.1",
+    "xgboost>=3.4.1",
+]
 
 [tool.uv]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["backend/tests", "data/tests", "scripts/tests"]
+testpaths = ["backend/tests", "data/tests", "scripts/tests", "ml/tests", "agent/tests", "tests"]
 pythonpath = ["."]
 
 [tool.ruff]

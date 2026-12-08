@@ -1,7 +1,17 @@
 **
 !backend/
+!backend/__init__.py
 !backend/app/
 !backend/app/**
 !backend/Dockerfile
+!data/
+!data/analytics/
+!data/analytics/**
+!data/contracts/
+!data/contracts/**
+!data/adapters/
+!data/adapters/**
+!data/generators/
+!data/generators/**
 !requirements.lock
 **/__pycache__/

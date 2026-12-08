@@ -1,0 +1,262 @@
+{
+  "anomalies": {
+    "detectors": {
+      "forecast_residual": {
+        "calibrated_on": "validation",
+        "test": {
+          "f1": 0.9473684210526316,
+          "false_positive_rate": 0.0,
+          "fn": 1,
+          "fp": 0,
+          "labelled_anomalies": 10,
+          "precision": 1.0,
+          "recall": 0.9,
+          "scored_days": 424,
+          "tn": 414,
+          "tp": 9,
+          "unscored_unknown_cost_days": 14
+        },
+        "threshold": 14.874169279492314,
+        "validation": {
+          "f1": 0.9090909090909091,
+          "false_positive_rate": 0.004830917874396135,
+          "fn": 0,
+          "fp": 2,
+          "labelled_anomalies": 10,
+          "precision": 0.8333333333333334,
+          "recall": 1.0,
+          "scored_days": 424,
+          "tn": 412,
+          "tp": 10,
+          "unscored_unknown_cost_days": 14
+        },
+        "validation_f1": 0.9090909090909091
+      },
+      "isolation_forest": {
+        "calibrated_on": "validation",
+        "test": {
+          "f1": 0.75,
+          "false_positive_rate": 0.012077294685990338,
+          "fn": 1,
+          "fp": 5,
+          "labelled_anomalies": 10,
+          "precision": 0.6428571428571429,
+          "recall": 0.9,
+          "scored_days": 424,
+          "tn": 409,
+          "tp": 9,
+          "unscored_unknown_cost_days": 14
+        },
+        "threshold": 0.6897700555278998,
+        "validation": {
+          "f1": 0.6666666666666667,
+          "false_positive_rate": 0.01932367149758454,
+          "fn": 1,
+          "fp": 8,
+          "labelled_anomalies": 10,
+          "precision": 0.5294117647058824,
+          "recall": 0.9,
+          "scored_days": 424,
+          "tn": 406,
+          "tp": 9,
+          "unscored_unknown_cost_days": 14
+        },
+        "validation_f1": 0.6666666666666667
+      }
+    },
+    "events": 21
+  },
+  "artifacts": [
+    "config.json",
+    "predictions.csv",
+    "comparison.csv",
+    "metrics.json",
+    "ml_forecast.json",
+    "ml_anomalies.json",
+    "anomaly_metrics.json",
+    "figures/forecast_vs_actual.png",
+    "figures/model_comparison.png"
+  ],
+  "external_validation": "NOT_AVAILABLE (G01 open: no compatible audited public dataset)",
+  "forecast": {
+    "first_target": "2025-12-11",
+    "last_target": "2026-01-09",
+    "model_version": "baseline_seasonal_naive_7@b06-1.0.0",
+    "rows": 180
+  },
+  "generated_at": "2026-12-08T18:52:13Z",
+  "identity": {
+    "code_version": "b06-1.0.0",
+    "curated_run_id": "2cab042aad1a41a82698adc7546626528b4e7fcd7a9b4ec8b1541afb448b8283",
+    "cutoff": "2025-12-10",
+    "horizon": 30,
+    "seed": 42,
+    "source": {
+      "adapter": "synthetic",
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "data_source": "synthetic"
+    },
+    "splits": {
+      "test": [
+        "2025-10-20",
+        "2025-12-31"
+      ],
+      "train": [
+        "2025-01-01",
+        "2025-08-07"
+      ],
+      "validation": [
+        "2025-08-08",
+        "2025-10-19"
+      ]
+    }
+  },
+  "interval_coverage": {
+    "n": 521,
+    "nominal": 0.8,
+    "observed_test_coverage": 0.7927063339731286
+  },
+  "label": "SYNTHETIC/DEMO",
+  "last_observed_date": "2025-12-31",
+  "limits": [
+    "Synthetic DEMO data: metrics do not validate behaviour on real AWS bills",
+    "Synthetic injected labels do not validate detection of real incidents",
+    "Small test sample; see labelled_anomalies in anomaly metrics"
+  ],
+  "run_id": "10c2cb552bdee57f86773b8e3290704a22a32eca36a76c3ef41a4d5719b596fd",
+  "selection": {
+    "advanced_model_beats_baseline": false,
+    "best_baseline": "baseline_seasonal_naive_7",
+    "best_baseline_validation_wape": 0.143660764275092,
+    "criterion": "lowest mean validation WAPE over rolling-origin folds (30-day horizon)",
+    "selected_model": "baseline_seasonal_naive_7",
+    "selected_validation_wape": 0.143660764275092,
+    "validation_ranking": [
+      {
+        "model": "baseline_seasonal_naive_7",
+        "wape": 0.143660764275092
+      },
+      {
+        "model": "prophet",
+        "wape": 0.14569309553483
+      },
+      {
+        "model": "baseline_moving_average_28",
+        "wape": 0.17715731581896021
+      },
+      {
+        "model": "baseline_naive_last",
+        "wape": 0.20590457072239043
+      },
+      {
+        "model": "xgboost",
+        "wape": 0.20739148982309577
+      }
+    ]
+  },
+  "series": [
+    "demo-account-a|AmazonEC2",
+    "demo-account-a|AmazonRDS",
+    "demo-account-a|AmazonS3",
+    "demo-account-b|AmazonEC2",
+    "demo-account-b|AmazonRDS",
+    "demo-account-b|AmazonS3"
+  ],
+  "status": "COMPLETED",
+  "test_global": {
+    "baseline_moving_average_28": {
+      "excluded_unknown_actual": 19,
+      "mae": 18.929948244625212,
+      "mape": 0.14822024463981567,
+      "mape_n": 521,
+      "n": 521,
+      "rmse": 37.51257766379563,
+      "wape": 0.14231532181722772
+    },
+    "baseline_naive_last": {
+      "excluded_unknown_actual": 19,
+      "mae": 36.17094049904031,
+      "mape": 0.2830576739593412,
+      "mape_n": 521,
+      "n": 521,
+      "rmse": 53.96769259964475,
+      "wape": 0.2719330750951366
+    },
+    "baseline_seasonal_naive_7": {
+      "excluded_unknown_actual": 19,
+      "mae": 15.821497120921306,
+      "mape": 0.12930211413170978,
+      "mape_n": 521,
+      "n": 521,
+      "rmse": 46.189118941989314,
+      "wape": 0.11894599104535676
+    },
+    "prophet": {
+      "excluded_unknown_actual": 19,
+      "mae": 15.366355890277589,
+      "mape": 0.12333829648241214,
+      "mape_n": 521,
+      "n": 521,
+      "rmse": 37.029578513096226,
+      "wape": 0.11552423997270178
+    },
+    "xgboost": {
+      "excluded_unknown_actual": 19,
+      "mae": 20.356724606182663,
+      "mape": 0.15807839268091645,
+      "mape_n": 521,
+      "n": 521,
+      "rmse": 43.759856359260645,
+      "wape": 0.1530418243111748
+    }
+  },
+  "unavailable_models": {},
+  "validation_global": {
+    "baseline_moving_average_28": {
+      "excluded_unknown_actual": 16,
+      "mae": 22.54791374620573,
+      "mape": 0.24884918014593502,
+      "mape_n": 524,
+      "n": 524,
+      "rmse": 49.289362005971846,
+      "wape": 0.17715731581896021
+    },
+    "baseline_naive_last": {
+      "excluded_unknown_actual": 16,
+      "mae": 26.206755725190835,
+      "mape": 0.3618987696929887,
+      "mape_n": 524,
+      "n": 524,
+      "rmse": 51.14826421730016,
+      "wape": 0.20590457072239043
+    },
+    "baseline_seasonal_naive_7": {
+      "excluded_unknown_actual": 16,
+      "mae": 18.28459923664122,
+      "mape": 0.19759580761189305,
+      "mape_n": 524,
+      "n": 524,
+      "rmse": 57.907204183711414,
+      "wape": 0.143660764275092
+    },
+    "prophet": {
+      "excluded_unknown_actual": 16,
+      "mae": 18.543266679961032,
+      "mape": 0.21212443273064124,
+      "mape_n": 524,
+      "n": 524,
+      "rmse": 47.256287694271236,
+      "wape": 0.14569309553483
+    },
+    "xgboost": {
+      "excluded_unknown_actual": 16,
+      "mae": 26.396005169817506,
+      "mape": 0.28723830844474907,
+      "mape_n": 524,
+      "n": 524,
+      "rmse": 56.61019778483334,
+      "wape": 0.20739148982309577
+    }
+  }
+}

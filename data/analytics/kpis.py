@@ -21,8 +21,14 @@ class Scope:
     cost_basis: str
     scope_type: str = "global"
     scope_id: str = "*"
+    # B07: explicit timeline policy. `roles` lists the disjoint chronological splits read
+    # together under the label `role`; `accounts` restricts a requester (authorisation).
+    roles: tuple = ()
+    accounts: tuple = ()
 
     def __post_init__(self):
+        if any(not r or r == "*" for r in self.roles) or any(not a for a in self.accounts):
+            raise ValueError("explicit roles and accounts required")
         if self.data_source not in {"synthetic", "public", "aws_real"}:
             raise ValueError("explicit data_source required")
         if self.currency != "USD" or self.cost_basis not in {"unblended", "amortized", "billed"}:
@@ -60,8 +66,12 @@ def _query_scope(scope: Scope):
         "service": ("daily_cost_by_service", "service_name"),
         "team": ("daily_cost_by_team", "team"),
     }[scope.scope_type]
-    clause = " AND ".join(f"{field} = ?" for field in SCOPE_FIELDS)
-    values = [getattr(scope, field) for field in SCOPE_FIELDS]
+    clause = " AND ".join(f"{field} = ?" for field in SCOPE_FIELDS if field != "role")
+    values = [getattr(scope, field) for field in SCOPE_FIELDS if field != "role"]
+    for name, members in (("role", scope.roles or (scope.role,)), ("account_id", scope.accounts)):
+        if members:
+            clause += f" AND {name} IN ({','.join('?' * len(members))})"
+            values += list(members)
     if column:
         clause += f" AND {column} = ?"
         values.append(scope.scope_id)

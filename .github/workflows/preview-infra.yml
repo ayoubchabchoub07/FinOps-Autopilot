@@ -1,0 +1,79 @@
+name: Preview infrastructure (Change Set only)
+
+# Creates a CloudFormation Change Set and publishes its summary. It can NOT execute it:
+# the assumed role is denied cloudformation:ExecuteChangeSet (infrastructure/cloudformation/
+# foundation.yaml). Manual trigger only; never runs on pull_request or push.
+# NOT RUN YET: requires gate G04 (account, region, budget) and the foundation stack.
+
+on:
+  workflow_dispatch:
+    inputs:
+      stack:
+        description: Stack module to preview
+        required: true
+        type: choice
+        options: [foundation, data, pipeline, ml, ai, app]
+      environment_name:
+        description: Target environment
+        required: true
+        type: choice
+        options: [dev, demo]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: preview-${{ inputs.stack }}-${{ inputs.environment_name }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    steps:
+      - uses: actions/checkout@v6
+      - name: Policy checks before any AWS call
+        run: python scripts/policy.py
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_PREVIEW_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: preview-${{ github.run_id }}
+      - name: Create Change Set bound to this commit
+        id: changeset
+        env:
+          STACK: finops-autopilot-${{ inputs.stack }}-${{ inputs.environment_name }}
+          NAME: preview-${{ github.sha }}
+        run: |
+          set -euo pipefail
+          TYPE=UPDATE
+          aws cloudformation describe-stacks --stack-name "$STACK" >/dev/null 2>&1 || TYPE=CREATE
+          aws cloudformation create-change-set \
+            --stack-name "$STACK" --change-set-name "$NAME" --change-set-type "$TYPE" \
+            --template-body "file://infrastructure/cloudformation/${{ inputs.stack }}.yaml" \
+            --parameters "file://infrastructure/parameters/${{ inputs.stack }}.${{ inputs.environment_name }}.json" \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --tags Key=CommitSha,Value=${{ github.sha }} \
+            --query Id --output text | tee arn.txt
+          aws cloudformation wait change-set-create-complete --stack-name "$STACK" --change-set-name "$NAME"
+          echo "arn=$(cat arn.txt)" >> "$GITHUB_OUTPUT"
+      - name: Publish summary (no execution)
+        env:
+          ARN: ${{ steps.changeset.outputs.arn }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Change Set preview"
+            echo "- Commit: \`${{ github.sha }}\`"
+            echo "- Change Set: \`$ARN\`"
+            echo ""
+            echo "| Action | Logical ID | Type | Replacement |"
+            echo "|---|---|---|---|"
+            aws cloudformation describe-change-set --change-set-name "$ARN" \
+              --query 'Changes[].ResourceChange.[Action,LogicalResourceId,ResourceType,Replacement]' \
+              --output text | awk '{printf "| %s | %s | %s | %s |\n", $1, $2, $3, $4}'
+            echo ""
+            echo "This workflow cannot execute the Change Set. Review it, then use deploy-manual."
+          } >> "$GITHUB_STEP_SUMMARY"

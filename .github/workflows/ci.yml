@@ -31,6 +31,8 @@ jobs:
         run: python scripts/tasks.py test
       - name: PySpark and DuckDB local tests B02 through B05
         run: python scripts/etl.py test
+      - name: CloudFormation lint, Guard rules and OPA policies (no AWS access)
+        run: python scripts/policy.py
       - name: Linux secret permissions
         run: python -m scripts.tests.check_secret_permissions
       - name: Lint

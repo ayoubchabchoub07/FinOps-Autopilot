@@ -1,0 +1,13 @@
+{
+  "version": "demo-1",
+  "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+  "approved_stacks": ["demo-stack-optimizable"],
+  "allowed_parameters": ["InstanceSize"],
+  "allowed_instance_types": ["small", "medium", "large"],
+  "max_risk_score": 50,
+  "proposers": ["finops-agent"],
+  "approvers": ["approver-demo"],
+  "parameter_files": {
+    "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+  }
+}

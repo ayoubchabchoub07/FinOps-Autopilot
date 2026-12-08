@@ -1,0 +1,9 @@
+{
+  "StackName": "demo-stack-optimizable",
+  "Template": "infrastructure/cloudformation/demo-optimizable.yaml",
+  "Parameters": {
+    "Environment": "dev",
+    "InstanceSize": "large",
+    "SubnetId": "REPLACE_WITH_APPROVED_SUBNET_ID"
+  }
+}

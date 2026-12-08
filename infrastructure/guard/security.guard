@@ -1,0 +1,81 @@
+# CloudFormation Guard rules for every FinOps Autopilot template.
+# Run through scripts/policy.py (cfn-guard inside a container, no AWS access).
+
+let buckets = Resources.*[ Type == 'AWS::S3::Bucket' ]
+let persistent_buckets = Resources.*[
+    Type == 'AWS::S3::Bucket'
+    some Properties.Tags[*].Value == 'persistent'
+]
+let security_groups = Resources.*[ Type == 'AWS::EC2::SecurityGroup' ]
+let roles = Resources.*[ Type == 'AWS::IAM::Role' ]
+let managed_policies = Resources.*[ Type == 'AWS::IAM::ManagedPolicy' ]
+let log_groups = Resources.*[ Type == 'AWS::Logs::LogGroup' ]
+let listeners = Resources.*[ Type == 'AWS::ElasticLoadBalancingV2::Listener' ]
+let users = Resources.*[ Type == 'AWS::IAM::User' ]
+let access_keys = Resources.*[ Type == 'AWS::IAM::AccessKey' ]
+
+rule s3_bucket_encrypted when %buckets !empty {
+    %buckets.Properties.BucketEncryption.ServerSideEncryptionConfiguration[*].ServerSideEncryptionByDefault.SSEAlgorithm in ['AES256', 'aws:kms']
+        <<S3 buckets must be encrypted at rest>>
+}
+
+rule s3_bucket_not_public when %buckets !empty {
+    %buckets.Properties.PublicAccessBlockConfiguration.BlockPublicAcls == true
+    %buckets.Properties.PublicAccessBlockConfiguration.BlockPublicPolicy == true
+    %buckets.Properties.PublicAccessBlockConfiguration.IgnorePublicAcls == true
+    %buckets.Properties.PublicAccessBlockConfiguration.RestrictPublicBuckets == true
+        <<S3 buckets must block every form of public access>>
+}
+
+rule persistent_data_is_retained when %persistent_buckets !empty {
+    %persistent_buckets.DeletionPolicy == 'Retain'
+    %persistent_buckets.UpdateReplacePolicy == 'Retain'
+        <<Persistent data buckets must survive stack deletion and replacement>>
+}
+
+rule no_world_open_ingress when %security_groups !empty {
+    %security_groups.Properties.SecurityGroupIngress[*] {
+        when CidrIp is_string {
+            CidrIp != '0.0.0.0/0' <<Security groups must not accept traffic from 0.0.0.0/0>>
+        }
+        when CidrIpv6 is_string {
+            CidrIpv6 != '::/0' <<Security groups must not accept traffic from ::/0>>
+        }
+    }
+}
+
+rule iam_role_no_full_wildcard when %roles !empty {
+    %roles[ Properties.Policies exists ].Properties.Policies[*].PolicyDocument.Statement[ Effect == 'Allow' ] {
+        Action[*] != '*' <<IAM Allow statements must not use Action "*">>
+    }
+    %roles[ Properties.ManagedPolicyArns exists ].Properties.ManagedPolicyArns[*] {
+        when this is_string {
+            this != /AdministratorAccess/ <<Roles must not attach AdministratorAccess>>
+        }
+        when this is_struct {
+            when this.'Fn::Sub' exists {
+                this.'Fn::Sub' != /AdministratorAccess/ <<Roles must not attach AdministratorAccess>>
+            }
+        }
+    }
+}
+
+rule iam_policy_no_full_wildcard when %managed_policies !empty {
+    %managed_policies.Properties.PolicyDocument.Statement[ Effect == 'Allow' ] {
+        Action[*] != '*' <<IAM Allow statements must not use Action "*">>
+    }
+}
+
+rule no_long_lived_access_keys {
+    %users empty <<IAM users are not allowed: use roles and OIDC>>
+    %access_keys empty <<Permanent access keys are not allowed>>
+}
+
+rule log_groups_have_retention when %log_groups !empty {
+    %log_groups.Properties.RetentionInDays exists
+        <<CloudWatch log groups must declare a retention period>>
+}
+
+rule listeners_use_https when %listeners !empty {
+    %listeners.Properties.Protocol == 'HTTPS' <<Load balancer listeners must use HTTPS>>
+}

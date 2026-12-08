@@ -2,7 +2,7 @@
 
 > **FinOps Autopilot — Plan directeur d'implémentation pour Codex**  
 > Version : `1.0` — 11 novembre 2026  
-> Statut : **B00, B02, B03, B04 et B05 PASS ; B01 PARTIAL (local vérifié, CI sur PR non observée) ; B06–B16 non commencés**
+> Statut : **B00, B02–B07, B09, B10, B14 PASS (local) ; B01, B08, B15, B16 PARTIAL ; B11–B13 BLOCKED (aucun compte ni autorisation AWS) — état au 2026-12-08**
 > Langue des rapports, tickets et documentations : français ; noms techniques, code, API et tests : anglais.  
 > **Instruction importante :** ce fichier est une spécification d'exécution. Il ne constitue pas la preuve qu'une fonctionnalité est déjà implémentée.
 
@@ -935,16 +935,16 @@ Mettre à jour ce tableau après **exécution réelle** de chaque batch, pas sim
 | B03 | PASS | [Contrats 1.0, adaptateurs RAW locaux et preuves](docs/evidence/B03.md) ; G02 matérialisé, aucun connecteur réel |
 | B04 | PASS | [PySpark CLEAN local, quarantine, qualité et preuves](docs/evidence/B04.md) ; aucune exécution Glue/AWS |
 | B05 | PASS | [CURATED local, catalogue DuckDB, KPIs et réconciliation](docs/evidence/B05.md) ; aucune exécution AWS |
-| B06 | TODO | modèles ML + évaluation |
-| B07 | TODO | dashboards + frontend + API |
-| B08 | TODO | assistant hybride + tests SQL |
-| B09 | TODO | tests E2E locaux |
-| B10 | TODO | CloudFormation + préflight |
-| B11 | TODO | Data + ML AWS intégrés |
-| B12 | TODO | app + Bedrock sur AWS |
-| B13 | TODO | CI/CD déploiement + cleanup |
-| B14 | TODO | agent lecture seule |
-| B15 | TODO | agent PR + Change Set + humain |
-| B16 | TODO | rapport final + soutenance |
+| B06 | PASS (local) | [modèles, backtesting, anomalies](docs/evidence/B06.md) ; baseline retenue ; validation externe NOT_AVAILABLE |
+| B07 | PASS (local) | [API, React, Grafana](docs/evidence/B07.md) ; valeurs contrôlées |
+| B08 | PARTIAL | [assistant, validateur SQL](docs/evidence/B08.md) ; LLM mock ; Bedrock et Athena non exécutés |
+| B09 | PASS (local) | [validation locale, 20 contrôles](docs/evidence/local-acceptance.md) ; à relire avant AWS |
+| B10 | PASS (local) | [templates, Guard, runbooks](docs/evidence/B10.md) ; rien de déployé |
+| B11 | BLOCKED | [G04 non approuvé, aucun compte](docs/evidence/B11-B13.md) |
+| B12 | BLOCKED | [G04/G05/G06 non approuvés](docs/evidence/B11-B13.md) |
+| B13 | BLOCKED | [workflows écrits, jamais exécutés](docs/evidence/B11-B13.md) |
+| B14 | PASS (dry-run) | [détection, économies, risque](docs/evidence/B14.md) ; inventaire de démonstration |
+| B15 | PARTIAL | [politiques et flux simulé](docs/evidence/B15.md) ; aucune PR ni Change Set réels |
+| B16 | PARTIAL | [dossier local](docs/evidence/B16.md) ; critères AWS non atteints |
 
 **Fin du plan v1.0.** Les huit parties fonctionnelles ont été discutées et validées avec l'utilisateur. **Cela ne signifie pas que les batches d'implémentation ont été exécutés.**

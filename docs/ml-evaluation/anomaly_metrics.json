@@ -1,0 +1,64 @@
+{
+  "forecast_residual": {
+    "calibrated_on": "validation",
+    "test": {
+      "f1": 0.9473684210526316,
+      "false_positive_rate": 0.0,
+      "fn": 1,
+      "fp": 0,
+      "labelled_anomalies": 10,
+      "precision": 1.0,
+      "recall": 0.9,
+      "scored_days": 424,
+      "tn": 414,
+      "tp": 9,
+      "unscored_unknown_cost_days": 14
+    },
+    "threshold": 14.874169279492314,
+    "validation": {
+      "f1": 0.9090909090909091,
+      "false_positive_rate": 0.004830917874396135,
+      "fn": 0,
+      "fp": 2,
+      "labelled_anomalies": 10,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "scored_days": 424,
+      "tn": 412,
+      "tp": 10,
+      "unscored_unknown_cost_days": 14
+    },
+    "validation_f1": 0.9090909090909091
+  },
+  "isolation_forest": {
+    "calibrated_on": "validation",
+    "test": {
+      "f1": 0.75,
+      "false_positive_rate": 0.012077294685990338,
+      "fn": 1,
+      "fp": 5,
+      "labelled_anomalies": 10,
+      "precision": 0.6428571428571429,
+      "recall": 0.9,
+      "scored_days": 424,
+      "tn": 409,
+      "tp": 9,
+      "unscored_unknown_cost_days": 14
+    },
+    "threshold": 0.6897700555278998,
+    "validation": {
+      "f1": 0.6666666666666667,
+      "false_positive_rate": 0.01932367149758454,
+      "fn": 1,
+      "fp": 8,
+      "labelled_anomalies": 10,
+      "precision": 0.5294117647058824,
+      "recall": 0.9,
+      "scored_days": 424,
+      "tn": 406,
+      "tp": 9,
+      "unscored_unknown_cost_days": 14
+    },
+    "validation_f1": 0.6666666666666667
+  }
+}

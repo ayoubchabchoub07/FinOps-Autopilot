@@ -1,0 +1,170 @@
+{
+  "status": "PASS",
+  "label": "SYNTHETIC/DEMO",
+  "as_of": "2025-12-10",
+  "curated_run_id": "2cab042aad1a41a82698adc7546626528b4e7fcd7a9b4ec8b1541afb448b8283",
+  "ml_run_id": "10c2cb552bdee57f86773b8e3290704a22a32eca36a76c3ef41a4d5719b596fd",
+  "reference": {
+    "mtd": "8278.960000000000",
+    "november": "22241.950000000000",
+    "all_time_total": "241921.120000000000",
+    "rows": 2190
+  },
+  "checks": [
+    {
+      "check": "mtd equals Parquet reference",
+      "status": "PASS",
+      "detail": {
+        "api": "8278.960000000000",
+        "reference": "8278.960000000000"
+      }
+    },
+    {
+      "check": "missing observations reported, not zero-filled",
+      "status": "PASS",
+      "detail": 0
+    },
+    {
+      "check": "period total equals reference",
+      "status": "PASS",
+      "detail": "22241.950000000000"
+    },
+    {
+      "check": "service filter changes the total correctly",
+      "status": "PASS",
+      "detail": "10927.790000000000"
+    },
+    {
+      "check": "top services order and amounts equal reference",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "end-of-month = MTD + forecast of remaining days",
+      "status": "PASS",
+      "detail": {
+        "eom": "25538.140000000000",
+        "remaining": "17259.180000"
+      }
+    },
+    {
+      "check": "next-30-days is a different KPI from end-of-month",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "forecast has exactly 30 target dates per series",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "open anomaly count equals distinct events",
+      "status": "PASS",
+      "detail": 18
+    },
+    {
+      "check": "OpenCost allocation is not added to the bill",
+      "status": "PASS",
+      "detail": "3.125000000000"
+    },
+    {
+      "check": "data labelled SYNTHETIC/DEMO with snapshot identifiers",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "pipeline freshness endpoint healthy",
+      "status": "PASS",
+      "detail": {
+        "curated": "ok",
+        "ml": "ok",
+        "as_of": "2025-12-10",
+        "forecast_generated_at": "2026-12-08T18:52:13Z"
+      }
+    },
+    {
+      "check": "scenario 1: increase decomposes exactly by service",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "scenario 2: assistant variance = EOM - budget",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "scenario 3: anomaly carries expected cost, detector and DEMO label",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "destructive request is refused and nothing is written",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no fabricated cost for a period without data",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "Grafana dashboard is not readable anonymously",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "Grafana panel returns the same per-service totals as the reference",
+      "status": "PASS",
+      "detail": {
+        "AmazonEC2": 10927.79,
+        "AmazonRDS": 8375.28,
+        "AmazonS3": 2938.88
+      }
+    },
+    {
+      "check": "Grafana dashboard provisioned from Git",
+      "status": "PASS",
+      "detail": 8
+    }
+  ],
+  "scenarios": {
+    "1_cost_increase_by_service": {
+      "june_total": "18420.170000000000",
+      "july_total": "23706.170000000000",
+      "increase_by_service": {
+        "AmazonEC2": "3081.020000000000",
+        "AmazonRDS": "1462.890000000000",
+        "AmazonS3": "742.090000000000"
+      },
+      "largest_contributor": "AmazonEC2",
+      "note": "Decomposition by service, not a causal analysis."
+    },
+    "2_predicted_budget_overrun": {
+      "budget": "21000",
+      "forecast_end_of_month": "25538.140000000000",
+      "variance": "4538.140000000000",
+      "caveat": null,
+      "assistant": "Forecast 2025-12-11 -> 2026-01-09: 24650.400000 USD (model baseline_seasonal_naive_7@b06-1.0.0). End of month 2025-12-31: 25538.140000000000 USD (month to date 8278.960000000000 USD + remaining days). Budget 21000 USD, variance 4538.140000000000 USD (over budget). [SYNTHETIC/DEMO]"
+    },
+    "3_anomaly_with_provenance": {
+      "event": {
+        "usage_date": "2025-08-14",
+        "account_id": "demo-account-b",
+        "service_name": "AmazonEC2",
+        "actual_cost": "704.900000",
+        "expected_cost": "274.159790",
+        "deviation_pct": "157.112832",
+        "severity": "high"
+      },
+      "evidence": {
+        "detector": "forecast_residual",
+        "expected_from": "one-step forecast using strictly earlier days",
+        "label": "SYNTHETIC/DEMO",
+        "role": "validation",
+        "threshold": 14.874169279492314
+      },
+      "model_version": "forecast_residual@b06-1.0.0",
+      "assistant": "18 open anomalies through 2025-12-10. Most recent: AmazonS3 / demo-account-a on 2025-11-30: 65.020000 USD vs 34.044346 expected (90.986193 %). [SYNTHETIC/DEMO]"
+    }
+  }
+}

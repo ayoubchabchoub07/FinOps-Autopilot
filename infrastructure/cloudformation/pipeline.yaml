@@ -1,0 +1,252 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - batch pipeline. Two Glue jobs sharing the local PySpark transforms,
+  one restartable Step Functions workflow and a DISABLED daily schedule. NOT DEPLOYED (G04).
+
+Parameters:
+  Project:
+    Type: String
+    Default: finops-autopilot
+  Environment:
+    Type: String
+    AllowedValues: [dev, demo]
+  Owner:
+    Type: String
+  CostCenter:
+    Type: String
+  ScheduleState:
+    Type: String
+    AllowedValues: [ENABLED, DISABLED]
+    Default: DISABLED
+    Description: Keep DISABLED; run on demand unless a daily run has been approved.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    AllowedValues: [7, 14, 30]
+
+Resources:
+  PipelineLogGroup:
+    Type: AWS::Logs::LogGroup
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      LogGroupName: !Sub /${Project}/${Environment}/pipeline
+      RetentionInDays: !Ref LogRetentionDays
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  GlueJobRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: glue.amazonaws.com}
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSGlueServiceRole
+      Policies:
+        - PolicyName: lake-zones
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadRawNeverWrite
+                Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub
+                    - ${Lake}/raw/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+                  - !Sub
+                    - ${Lake}/scripts/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+              - Sid: WriteDerivedZones
+                Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource:
+                  - !Sub
+                    - ${Lake}/clean/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+                  - !Sub
+                    - ${Lake}/curated/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+                  - !Sub
+                    - ${Lake}/quarantine/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+                  - !Sub
+                    - ${Lake}/runs/*
+                    - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  RawToCleanJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: !Sub ${Project}-${Environment}-raw-to-clean
+      Description: Same data.etl.transform.normalize as the local Spark job (shared code).
+      Role: !GetAtt GlueJobRole.Arn
+      GlueVersion: "5.0"
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Timeout: 30
+      MaxRetries: 0
+      ExecutionProperty: {MaxConcurrentRuns: 1}
+      Command:
+        Name: glueetl
+        PythonVersion: "3"
+        ScriptLocation: !Sub
+          - s3://${Bucket}/scripts/glue_raw_to_clean.py
+          - Bucket: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-bucket"}
+      DefaultArguments:
+        "--enable-continuous-cloudwatch-log": "true"
+        "--continuous-log-logGroup": !Ref PipelineLogGroup
+        "--job-bookmark-option": job-bookmark-disable
+      Tags:
+        Project: !Ref Project
+        Environment: !Ref Environment
+        Owner: !Ref Owner
+        CostCenter: !Ref CostCenter
+
+  CleanToCuratedJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Name: !Sub ${Project}-${Environment}-clean-to-curated
+      Description: Same data.etl.curated aggregations as the local Spark job (shared code).
+      Role: !GetAtt GlueJobRole.Arn
+      GlueVersion: "5.0"
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Timeout: 30
+      MaxRetries: 0
+      ExecutionProperty: {MaxConcurrentRuns: 1}
+      Command:
+        Name: glueetl
+        PythonVersion: "3"
+        ScriptLocation: !Sub
+          - s3://${Bucket}/scripts/glue_clean_to_curated.py
+          - Bucket: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-bucket"}
+      DefaultArguments:
+        "--enable-continuous-cloudwatch-log": "true"
+        "--continuous-log-logGroup": !Ref PipelineLogGroup
+        "--job-bookmark-option": job-bookmark-disable
+      Tags:
+        Project: !Ref Project
+        Environment: !Ref Environment
+        Owner: !Ref Owner
+        CostCenter: !Ref CostCenter
+
+  StateMachineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: states.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: run-glue-jobs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [glue:StartJobRun, glue:GetJobRun, glue:GetJobRuns, glue:BatchStopJobRun]
+                Resource:
+                  - !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:job/${RawToCleanJob}
+                  - !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:job/${CleanToCuratedJob}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  EtlStateMachine:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: !Sub ${Project}-${Environment}-etl
+      RoleArn: !GetAtt StateMachineRole.Arn
+      DefinitionSubstitutions:
+        RawToClean: !Ref RawToCleanJob
+        CleanToCurated: !Ref CleanToCuratedJob
+      DefinitionString: |-
+        {
+          "Comment": "RAW -> CLEAN -> CURATED. Each job is idempotent: an identical input reuses its snapshot, so a retry or a re-run never doubles the aggregates.",
+          "StartAt": "RawToClean",
+          "States": {
+            "RawToClean": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {"JobName": "${RawToClean}", "Arguments": {"--plan.$": "$.plan"}},
+              "ResultPath": "$.clean",
+              "Retry": [{"ErrorEquals": ["Glue.ConcurrentRunsExceededException"], "IntervalSeconds": 60, "MaxAttempts": 2}],
+              "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Failed"}],
+              "Next": "CleanToCurated"
+            },
+            "CleanToCurated": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::glue:startJobRun.sync",
+              "Parameters": {"JobName": "${CleanToCurated}", "Arguments": {"--clean-run-id.$": "$.clean.Arguments.--run-id"}},
+              "ResultPath": "$.curated",
+              "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Failed"}],
+              "End": true
+            },
+            "Failed": {"Type": "Fail", "Error": "EtlFailed", "Cause": "See $.error and the Glue job run; quarantine and reports are preserved."}
+          }
+        }
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: scheduler.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: {"aws:SourceAccount": !Ref AWS::AccountId}
+      Policies:
+        - PolicyName: start-etl
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: states:StartExecution
+                Resource: !Ref EtlStateMachine
+
+  DailySchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: !Sub ${Project}-${Environment}-daily-etl
+      Description: Daily batch. DISABLED by default so nothing runs (or bills) unattended.
+      State: !Ref ScheduleState
+      ScheduleExpression: cron(0 4 * * ? *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow: {Mode: "OFF"}
+      Target:
+        Arn: !Ref EtlStateMachine
+        RoleArn: !GetAtt SchedulerRole.Arn
+        Input: '{"plan": "runs/plans/latest.json"}'
+
+Outputs:
+  EtlStateMachineArn:
+    Value: !Ref EtlStateMachine
+  RawToCleanJobName:
+    Value: !Ref RawToCleanJob
+  CleanToCuratedJobName:
+    Value: !Ref CleanToCuratedJob
