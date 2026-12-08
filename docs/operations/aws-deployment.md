@@ -15,7 +15,7 @@ Read the whole page before creating anything. Every step that costs money says s
 | Preview and deploy workflows | Written. **Never run.** |
 | API on AWS: tokens from a secret, Bedrock provider, Athena queries, ML results from S3 | Written and tested against fakes. **Never run against the real services.** |
 | Web and Grafana images for one Fargate task | Work locally with the same settings. **Never run on Fargate.** |
-| SageMaker training entry point and image (`ml/training/`) | Entry point tested. See section 8 for the image. |
+| SageMaker training entry point and image (`ml/training/`) | Image builds (1.59 GB) and reproduces the local run when started the way SageMaker starts it, without network. **Never run on SageMaker.** |
 | Glue entry scripts | **Not written.** See section 3. |
 | Optimisation agent on AWS (real GitHub and CloudFormation clients) | **Not written.** Dry-run only. |
 | Real cost data (CUR export) | **Not started.** The demo uses synthetic data. |
@@ -140,5 +140,7 @@ Expect to correct some of these, and commit the corrections.
   has only been parsed, and run on a local engine after translation.
 - One Fargate task with three containers starts with 0.5 vCPU and 1 GB.
 - The Grafana datasource plugin accepts the bearer-token settings on AWS as it does locally.
-- The training image builds and fits SageMaker's limits (it is large: Prophet and XGBoost).
+- The training image (1.59 GB) is accepted by SageMaker and the job has enough memory.
+- Prophet's scores differ slightly between Linux and Windows (0.014 point of WAPE). The
+  selected model did not change, but do not expect byte-identical files across platforms.
 - The load balancer health check on `/` passes before the circuit breaker rolls back.

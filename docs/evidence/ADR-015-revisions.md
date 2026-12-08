@@ -56,6 +56,29 @@ Cela prouve la tuyauterie et la traduction SQL, pas le comportement du vrai serv
 
 Point d'entrée SageMaker (`ml/training/train.py`) : 1 test de correspondance des chemins.
 
+## Image d'entraînement exécutée en local comme le ferait SageMaker
+
+`docker build -f ml/training/Dockerfile -t finops-ml-training:local .` : image de 1,59 Go.
+Lancée avec `docker run --network none ... train`, le snapshot CURATED et les labels
+montés en lecture seule sous `/opt/ml/input/data/`, les hyperparamètres dans
+`/opt/ml/input/config/hyperparameters.json`. Aucun service AWS appelé.
+
+| Contrôle | Résultat |
+|---|---|
+| Code de sortie | 0 |
+| Identifiant du run | `10c2cb55…b596fd`, identique au run local |
+| Modèle retenu, couverture des intervalles | identiques au run local |
+| 180 prévisions (`ml_forecast.json`) | identiques, hors horodatage |
+| Métriques d'anomalies | identiques |
+| WAPE des trois baselines et de XGBoost | identiques |
+| WAPE de Prophet | **différent** : validation 14,555 % contre 14,569 % ; test 11,535 % contre 11,552 % |
+
+Prophet ne donne donc pas exactement le même résultat sous Linux (conteneur) et sous
+Windows (poste). L'écart, 0,014 point, est dix fois plus petit que la marge qui décide du
+modèle (0,2 point) et ne change pas le choix. Conséquence : le rejeu « octet pour octet »
+de B06 vaut sur une même plateforme, pas entre plateformes, alors que l'identifiant du
+run est le même.
+
 ## Empreintes des outils
 
 OPA 1.23.0 : l'empreinte épinglée est celle que publie le projet pour cette version ; le
