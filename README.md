@@ -9,8 +9,42 @@ fonctionnent. **B01 : PARTIAL** (déclenchement réel de CI sur PR non observé)
 contrats et ingestion RAW locale. **B04 : PASS** le 23 novembre 2026 :
 normalisation PySpark RAW → CLEAN, quarantine et snapshots Parquet vérifiés localement.
 B05 : agrégats CURATED, catalogue DuckDB et KPI communs ; voir les
-[résultats exécutés](docs/evidence/B05.md). B06–B16 ne sont pas commencés.
-Aucun déploiement AWS n'a été effectué.
+[résultats exécutés](docs/evidence/B05.md).
+
+**État au 8 décembre 2026 — la plateforme fonctionne entièrement en local, sur
+données SYNTHETIC/DEMO. Aucun déploiement AWS n'a été effectué.**
+
+| Batch | Statut | Preuve |
+|---|---|---|
+| B06 prévision et anomalies | PASS local | [B06](docs/evidence/B06.md) |
+| B07 API, React, Grafana | PASS local | [B07](docs/evidence/B07.md) |
+| B08 assistant et SQL sécurisé | PARTIAL : LLM mock, Bedrock non appelé | [B08](docs/evidence/B08.md) |
+| B09 intégration locale | PASS local | [validation](docs/evidence/local-acceptance.md) |
+| B10 CloudFormation et politiques | PASS : validé localement, non déployé | [B10](docs/evidence/B10.md) |
+| B11–B13 intégration et opérations AWS | **BLOCKED** : pas de compte ni d'autorisation | [B11–B13](docs/evidence/B11-B13.md) |
+| B14 agent : détection et risque | PASS en dry-run | [B14](docs/evidence/B14.md) |
+| B15 agent : PR et Change Sets | PARTIAL : simulé sur doubles de test | [B15](docs/evidence/B15.md) |
+| B16 validation finale | PARTIAL : dossier local, sans preuve AWS | [B16](docs/evidence/B16.md) |
+
+## Démarrage rapide — toute la plateforme en local
+
+Prérequis : Python 3.13, uv, Node 22, Docker Desktop démarré. Sous PowerShell,
+depuis la racine (remplacer `python` par `py` si `python` n'est pas dans le PATH) :
+
+```powershell
+python scripts/tasks.py setup       # dépendances Python (dont ML) et npm, secrets locaux
+python scripts/pipeline.py          # RAW -> CLEAN -> CURATED -> ML -> agent ; écrit .env
+python scripts/tasks.py dev         # API, Grafana, web
+python scripts/acceptance.py        # 20 contrôles sur la stack démarrée
+```
+
+Application : <http://127.0.0.1:18000/>. La première exécution construit l'image Spark
+(téléchargement d'environ 455 Mo). `pipeline.py --skip-spark` réutilise les snapshots
+existants. Parcours de démonstration : [script de soutenance](docs/demo/defense-script.md).
+Ce qui existe réellement : [schéma](docs/architecture/final-state.md).
+
+Vérifications : `python scripts/tasks.py test`, `python scripts/etl.py test`,
+`python scripts/policy.py` (CloudFormation, Guard, OPA — sans accès AWS).
 
 ## B01 — Lancer et vérifier le socle
 

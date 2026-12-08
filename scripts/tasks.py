@@ -54,6 +54,8 @@ def main() -> None:
             "build",
             "down",
             "smoke",
+            "pipeline",
+            "acceptance",
         ),
     )
     args = parser.parse_args()
@@ -64,11 +66,18 @@ def main() -> None:
         if args.action == "configure":
             configure()
         elif args.action == "setup":
-            run(["uv", "sync", "--frozen"])
+            run(["uv", "sync", "--frozen", "--all-groups"])
             run([npm, "ci", "--ignore-scripts"], ROOT / "frontend")
             configure()
+        elif args.action == "pipeline":
+            run([str(python), "scripts/pipeline.py"])
+        elif args.action == "acceptance":
+            run([str(python), "scripts/acceptance.py"])
         elif args.action == "dev":
             configure()
+            for name in ("B05-output", "ml-output", "agent-output"):
+                # Bind-mount sources must exist, otherwise Docker creates them as root.
+                (ROOT / ".local" / name).mkdir(parents=True, exist_ok=True)
             run(["docker", "compose", "up", "--build", "-d", "--wait", "--wait-timeout", "180"])
         elif args.action == "down":
             run(["docker", "compose", "down"])
@@ -76,10 +85,10 @@ def main() -> None:
             run([str(python), "-m", "pytest", "-q"])
             run([npm, "run", "test", "--", "--run"], ROOT / "frontend")
         elif args.action == "lint":
-            run([str(ruff), "check", "backend", "scripts", "data"])
+            run([str(ruff), "check", "backend", "scripts", "data", "ml", "agent"])
             run([npm, "run", "lint"], ROOT / "frontend")
         elif args.action == "format-check":
-            run([str(ruff), "format", "--check", "backend", "scripts", "data"])
+            run([str(ruff), "format", "--check", "backend", "scripts", "data", "ml", "agent"])
             run([npm, "run", "format-check"], ROOT / "frontend")
         elif args.action in ("typecheck", "build"):
             run([npm, "run", args.action], ROOT / "frontend")

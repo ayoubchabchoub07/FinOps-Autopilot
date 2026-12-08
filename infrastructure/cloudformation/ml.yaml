@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - ML. SageMaker execution role and Model Registry group for on-demand
+  training jobs and batch transform. No permanent endpoint is declared. NOT DEPLOYED (G04).
+
+Parameters:
+  Project:
+    Type: String
+    Default: finops-autopilot
+  Environment:
+    Type: String
+    AllowedValues: [dev, demo]
+  Owner:
+    Type: String
+  CostCenter:
+    Type: String
+
+Resources:
+  SageMakerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Training and batch transform only; reads CURATED, writes under ml/.
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: {Service: sagemaker.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ml-data-access
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub
+                  - ${Lake}/curated/*
+                  - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject]
+                Resource: !Sub
+                  - ${Lake}/ml/*
+                  - Lake: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-arn"}
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents, logs:CreateLogGroup]
+                Resource: !Sub arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*
+              - Effect: Allow
+                Action: [ecr:GetDownloadUrlForLayer, ecr:BatchGetImage, ecr:BatchCheckLayerAvailability]
+                Resource: !Sub arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${Project}/${Environment}/*
+              - Effect: Allow
+                Action: ecr:GetAuthorizationToken
+                Resource: "*"
+              - Effect: Allow
+                Action: [sagemaker:CreateModelPackage, sagemaker:DescribeModelPackage]
+                Resource: !Sub arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:model-package/${Project}-${Environment}-forecast/*
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  ForecastModelGroup:
+    Type: AWS::SageMaker::ModelPackageGroup
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      ModelPackageGroupName: !Sub ${Project}-${Environment}-forecast
+      ModelPackageGroupDescription: Versioned 30-day cost forecast models (baseline, Prophet, XGBoost).
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+Outputs:
+  SageMakerExecutionRoleArn:
+    Value: !GetAtt SageMakerExecutionRole.Arn
+  ForecastModelGroupName:
+    Value: !Ref ForecastModelGroup

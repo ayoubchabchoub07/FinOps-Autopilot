@@ -1,0 +1,336 @@
+{
+  "agent_version": "b14-1.0.0",
+  "aws_calls": 0,
+  "label": "SYNTHETIC/DEMO",
+  "mode": "DRY_RUN",
+  "recommendations": [
+    {
+      "account_id": "demo-account-a",
+      "action": "downsize",
+      "approval_status": "pending",
+      "change": {
+        "from": "demo.large",
+        "parameter": "InstanceType",
+        "to": "demo.medium"
+      },
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "73.0000",
+      "environment": "dev",
+      "evidence": {
+        "blocks": [],
+        "cpu_avg_pct": 4.2,
+        "cpu_p95_pct": 18.0,
+        "instance_type": "demo.large",
+        "label": "SYNTHETIC/DEMO",
+        "mem_avg_pct": 22.0,
+        "observation_days": 30,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "thresholds": {
+          "cpu_avg_pct_lt": 10,
+          "cpu_p95_pct_lt": 40
+        },
+        "uncertainties": []
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": "36.5000",
+      "finding_type": "ec2_underutilized",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": true,
+      "proposal_status": "new",
+      "proposed_cost_estimate": "36.5000",
+      "pull_request_url": null,
+      "recommendation_id": "6b7e17d28b070fd882d13ccd8caf428b",
+      "resource_id": "i-demo-dev-idle",
+      "resource_type": "AWS::EC2::Instance",
+      "risk_reasons": [
+        "base_change"
+      ],
+      "risk_score": "10",
+      "stack_id": "demo-stack-optimizable"
+    },
+    {
+      "account_id": "demo-account-a",
+      "action": "downsize",
+      "approval_status": "pending",
+      "change": {
+        "from": "demo.xlarge",
+        "parameter": "InstanceType",
+        "to": "demo.large"
+      },
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "146.0000",
+      "environment": "prod",
+      "evidence": {
+        "blocks": [
+          "prod_critical_resource"
+        ],
+        "cpu_avg_pct": 3.0,
+        "cpu_p95_pct": 12.0,
+        "instance_type": "demo.xlarge",
+        "label": "SYNTHETIC/DEMO",
+        "mem_avg_pct": 15.0,
+        "observation_days": 30,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "thresholds": {
+          "cpu_avg_pct_lt": 10,
+          "cpu_p95_pct_lt": 40
+        },
+        "uncertainties": []
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": "73.0000",
+      "finding_type": "ec2_underutilized",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "blocked",
+      "proposed_cost_estimate": "73.0000",
+      "pull_request_url": null,
+      "recommendation_id": "35212d72d53d3b263ae81c7a19460baf",
+      "resource_id": "i-demo-prod-critical",
+      "resource_type": "AWS::EC2::Instance",
+      "risk_reasons": [
+        "base_change",
+        "environment_prod"
+      ],
+      "risk_score": "50",
+      "stack_id": "demo-stack-prod"
+    },
+    {
+      "account_id": "demo-account-b",
+      "action": "review_only",
+      "approval_status": "pending",
+      "change": null,
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "36.5000",
+      "environment": "dev",
+      "evidence": {
+        "blocks": [
+          "review_only_finding"
+        ],
+        "cpu_avg_pct": null,
+        "cpu_p95_pct": null,
+        "label": "SYNTHETIC/DEMO",
+        "observation_days": 30,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "uncertainties": [
+          "CPU metrics missing or window shorter than 14 days"
+        ]
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": null,
+      "finding_type": "ec2_utilization_unknown",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "needs_review",
+      "proposed_cost_estimate": null,
+      "pull_request_url": null,
+      "recommendation_id": "7724bbac756999029ec77646ecb696e3",
+      "resource_id": "i-demo-no-metrics",
+      "resource_type": "AWS::EC2::Instance",
+      "risk_reasons": [
+        "base_change",
+        "metrics_missing"
+      ],
+      "risk_score": "30",
+      "stack_id": "demo-stack-optimizable"
+    },
+    {
+      "account_id": "demo-account-b",
+      "action": "downsize",
+      "approval_status": "pending",
+      "change": {
+        "from": "demo.large",
+        "parameter": "InstanceType",
+        "to": "demo.medium"
+      },
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "73.0000",
+      "environment": null,
+      "evidence": {
+        "blocks": [
+          "unknown_environment"
+        ],
+        "cpu_avg_pct": 2.0,
+        "cpu_p95_pct": 9.0,
+        "instance_type": "demo.large",
+        "label": "SYNTHETIC/DEMO",
+        "mem_avg_pct": 10.0,
+        "observation_days": 30,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "thresholds": {
+          "cpu_avg_pct_lt": 10,
+          "cpu_p95_pct_lt": 40
+        },
+        "uncertainties": []
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": "36.5000",
+      "finding_type": "ec2_underutilized",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "blocked",
+      "proposed_cost_estimate": "36.5000",
+      "pull_request_url": null,
+      "recommendation_id": "72293f9b6d26e2d3658e269e79629273",
+      "resource_id": "i-demo-unknown-env",
+      "resource_type": "AWS::EC2::Instance",
+      "risk_reasons": [
+        "base_change",
+        "environment_unknown",
+        "not_managed_by_cloudformation"
+      ],
+      "risk_score": "50",
+      "stack_id": null
+    },
+    {
+      "account_id": "demo-account-a",
+      "action": "review_only",
+      "approval_status": "pending",
+      "change": null,
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "20.0000",
+      "environment": "dev",
+      "evidence": {
+        "blocks": [
+          "ebs_deletion_forbidden_in_v1",
+          "review_only_finding"
+        ],
+        "detached_days": 45,
+        "label": "SYNTHETIC/DEMO",
+        "observation_days": 45,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "size_gb": 200,
+        "source": "synthetic",
+        "uncertainties": [
+          "Detached does not mean disposable: content and snapshot policy unknown"
+        ]
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": null,
+      "finding_type": "ebs_detached",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "blocked",
+      "proposed_cost_estimate": null,
+      "pull_request_url": null,
+      "recommendation_id": "461d620d603afcb4085c797a4f580347",
+      "resource_id": "vol-demo-detached",
+      "resource_type": "AWS::EC2::Volume",
+      "risk_reasons": [
+        "base_change",
+        "data_risk",
+        "irreversible",
+        "not_managed_by_cloudformation"
+      ],
+      "risk_score": "60",
+      "stack_id": null
+    },
+    {
+      "account_id": "demo-account-a",
+      "action": "review_only",
+      "approval_status": "pending",
+      "change": null,
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "36.5000",
+      "environment": "dev",
+      "evidence": {
+        "blocks": [
+          "review_only_finding"
+        ],
+        "bytes_out_14d": 12000,
+        "label": "SYNTHETIC/DEMO",
+        "observation_days": 14,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "threshold_bytes": 1000000,
+        "uncertainties": [
+          "Low traffic may hide a rarely used but required egress path"
+        ]
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": null,
+      "finding_type": "nat_gateway_low_traffic",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "needs_review",
+      "proposed_cost_estimate": null,
+      "pull_request_url": null,
+      "recommendation_id": "a0996de3e13ea944a5d984b31ec1aa57",
+      "resource_id": "nat-demo-quiet",
+      "resource_type": "AWS::EC2::NatGateway",
+      "risk_reasons": [
+        "base_change",
+        "irreversible"
+      ],
+      "risk_score": "25",
+      "stack_id": "demo-stack-network"
+    },
+    {
+      "account_id": "demo-account-a",
+      "action": "rightsize_requests",
+      "approval_status": "pending",
+      "change": null,
+      "change_set_arn": null,
+      "cost_basis": "unblended",
+      "currency": "USD",
+      "current_cost_estimate": "100.0000",
+      "environment": "dev",
+      "evidence": {
+        "blocks": [],
+        "cost_kind": "allocated_estimate, not a billed AWS cost",
+        "cpu_request_cores": "4",
+        "cpu_usage_p95_cores": "0.6",
+        "headroom": "p95 x 1.3",
+        "label": "SYNTHETIC/DEMO",
+        "observation_days": 14,
+        "price_assumptions": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+        "proposed_cpu_request_cores": "0.78",
+        "savings_kind": "predicted estimate, not realised",
+        "source": "synthetic",
+        "uncertainties": [
+          "Allocation estimate; node count may not shrink, so the bill may not change"
+        ],
+        "utilization": "0.150"
+      },
+      "execution_status": "not_executed",
+      "expected_monthly_savings": "80.500000",
+      "finding_type": "k8s_cpu_overrequested",
+      "policy_result": "not_evaluated",
+      "proposal_eligible": false,
+      "proposal_status": "needs_review",
+      "proposed_cost_estimate": "19.500000",
+      "pull_request_url": null,
+      "recommendation_id": "20d4fffdaa87dd4bd04946e55b3e333d",
+      "resource_id": "demo-cluster/demo/api",
+      "resource_type": "Kubernetes::Workload",
+      "risk_reasons": [
+        "base_change",
+        "not_managed_by_cloudformation"
+      ],
+      "risk_score": "20",
+      "stack_id": null
+    }
+  ]
+}

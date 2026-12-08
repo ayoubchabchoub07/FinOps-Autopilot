@@ -1,0 +1,22 @@
+{
+  "version": "demo-1",
+  "label": "DEMO ASSUMPTIONS - illustrative unit prices, NOT AWS list prices and NOT observed costs",
+  "currency": "USD",
+  "cost_basis": "unblended",
+  "hours_per_month": "730",
+  "excluded": ["discounts", "reservations and savings plans", "data transfer", "migration effort"],
+  "ec2_hourly": {
+    "xlarge": "0.2000",
+    "large": "0.1000",
+    "medium": "0.0500",
+    "small": "0.0250"
+  },
+  "ec2_downsize": {
+    "xlarge": "large",
+    "large": "medium",
+    "medium": "small"
+  },
+  "ebs_gb_month": "0.1000",
+  "nat_gateway_hourly": "0.0500",
+  "k8s_cpu_core_month": "25.0000"
+}

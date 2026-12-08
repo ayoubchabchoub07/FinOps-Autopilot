@@ -1,0 +1,82 @@
+{
+  "label": "SYNTHETIC/DEMO - hand-written resources for the dry-run agent, no AWS account was read",
+  "resources": [
+    {
+      "resource_id": "i-demo-dev-idle", "resource_type": "AWS::EC2::Instance",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "running",
+      "tags": {"team": "demo", "env": "dev"}, "environment": "dev", "critical": false,
+      "cloudformation_stack_id": "demo-stack-optimizable", "data_source": "synthetic",
+      "attributes": {"instance_type": "large"},
+      "metrics": {"cpu_avg_pct": 4.2, "cpu_p95_pct": 18.0, "mem_avg_pct": 22.0},
+      "observation_days": 30
+    },
+    {
+      "resource_id": "i-demo-prod-critical", "resource_type": "AWS::EC2::Instance",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "running",
+      "tags": {"team": "demo", "env": "prod"}, "environment": "prod", "critical": true,
+      "cloudformation_stack_id": "demo-stack-prod", "data_source": "synthetic",
+      "attributes": {"instance_type": "xlarge"},
+      "metrics": {"cpu_avg_pct": 3.0, "cpu_p95_pct": 12.0, "mem_avg_pct": 15.0},
+      "observation_days": 30
+    },
+    {
+      "resource_id": "i-demo-busy", "resource_type": "AWS::EC2::Instance",
+      "account_id": "demo-account-b", "region": "demo-region", "state": "running",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "cloudformation_stack_id": "demo-stack-optimizable", "data_source": "synthetic",
+      "attributes": {"instance_type": "large"},
+      "metrics": {"cpu_avg_pct": 55.0, "cpu_p95_pct": 91.0, "mem_avg_pct": 70.0},
+      "observation_days": 30
+    },
+    {
+      "resource_id": "i-demo-no-metrics", "resource_type": "AWS::EC2::Instance",
+      "account_id": "demo-account-b", "region": "demo-region", "state": "running",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "cloudformation_stack_id": "demo-stack-optimizable", "data_source": "synthetic",
+      "attributes": {"instance_type": "medium"},
+      "metrics": {"cpu_avg_pct": null, "cpu_p95_pct": null},
+      "observation_days": 30
+    },
+    {
+      "resource_id": "i-demo-unknown-env", "resource_type": "AWS::EC2::Instance",
+      "account_id": "demo-account-b", "region": "demo-region", "state": "running",
+      "tags": {}, "environment": null, "critical": false,
+      "cloudformation_stack_id": null, "data_source": "synthetic",
+      "attributes": {"instance_type": "large"},
+      "metrics": {"cpu_avg_pct": 2.0, "cpu_p95_pct": 9.0, "mem_avg_pct": 10.0},
+      "observation_days": 30
+    },
+    {
+      "resource_id": "vol-demo-detached", "resource_type": "AWS::EC2::Volume",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "available",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "attachment_state": "detached", "cloudformation_stack_id": null, "data_source": "synthetic",
+      "attributes": {"size_gb": 200, "detached_days": 45},
+      "metrics": {}, "observation_days": 45
+    },
+    {
+      "resource_id": "vol-demo-attached", "resource_type": "AWS::EC2::Volume",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "in-use",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "attachment_state": "attached", "cloudformation_stack_id": null, "data_source": "synthetic",
+      "attributes": {"size_gb": 100, "detached_days": null},
+      "metrics": {}, "observation_days": 45
+    },
+    {
+      "resource_id": "nat-demo-quiet", "resource_type": "AWS::EC2::NatGateway",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "available",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "cloudformation_stack_id": "demo-stack-network", "data_source": "synthetic",
+      "attributes": {}, "metrics": {"bytes_out_14d": 12000}, "observation_days": 14
+    },
+    {
+      "resource_id": "demo-cluster/demo/api", "resource_type": "Kubernetes::Workload",
+      "account_id": "demo-account-a", "region": "demo-region", "state": "running",
+      "tags": {"env": "dev"}, "environment": "dev", "critical": false,
+      "cloudformation_stack_id": null, "data_source": "synthetic",
+      "attributes": {"managed_by": "helm"},
+      "metrics": {"cpu_request_cores": "4", "cpu_usage_p95_cores": "0.6"},
+      "observation_days": 14
+    }
+  ]
+}

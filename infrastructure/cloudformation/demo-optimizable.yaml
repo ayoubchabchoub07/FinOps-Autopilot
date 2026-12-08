@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - NON-CRITICAL demonstration stack for the optimisation agent (B15).
+  The agent may only propose a change of the InstanceSize parameter. NOT DEPLOYED (G08).
+
+Parameters:
+  Environment:
+    Type: String
+    AllowedValues: [dev, test]
+    Description: Never prod - production resources are outside the agent's scope.
+  InstanceSize:
+    Type: String
+    AllowedValues: [small, medium, large, xlarge]
+    Default: large
+    Description: The only parameter the agent's allowlist may change.
+  SubnetId:
+    Type: AWS::EC2::Subnet::Id
+  ImageId:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+Mappings:
+  Sizes:
+    small: {Type: t3.micro}
+    medium: {Type: t3.small}
+    large: {Type: t3.medium}
+    xlarge: {Type: t3.large}
+
+Resources:
+  DemoInstance:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: !FindInMap [Sizes, !Ref InstanceSize, Type]
+      ImageId: !Ref ImageId
+      SubnetId: !Ref SubnetId
+      Monitoring: false
+      MetadataOptions:
+        HttpTokens: required
+      Tags:
+        - {Key: Project, Value: finops-autopilot}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Purpose, Value: agent-demo-non-critical}
+
+Outputs:
+  InstanceId:
+    Value: !Ref DemoInstance

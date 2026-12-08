@@ -1,0 +1,198 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - data lake. Persistent S3 zones (retained), ephemeral Athena results,
+  Glue catalogue and a read-only Athena workgroup with a scan cap. NOT DEPLOYED (G04).
+
+Parameters:
+  Project:
+    Type: String
+    Default: finops-autopilot
+  Environment:
+    Type: String
+    AllowedValues: [dev, demo]
+  Owner:
+    Type: String
+  CostCenter:
+    Type: String
+  AthenaBytesScannedCutoff:
+    Type: Number
+    Default: 1073741824
+    MinValue: 10485760
+    Description: Per-query scan limit in bytes (default 1 GiB).
+
+Resources:
+  DataLakeBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+            BucketKeyEnabled: true
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration: {Status: Enabled}
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-noncurrent-and-quarantine
+            Status: Enabled
+            NoncurrentVersionExpiration: {NoncurrentDays: 30}
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 7}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+        - {Key: DataClass, Value: persistent}
+
+  DataLakeBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DataLakeBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt DataLakeBucket.Arn
+              - !Sub ${DataLakeBucket.Arn}/*
+            Condition:
+              Bool: {"aws:SecureTransport": "false"}
+
+  QueryResultsBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ObjectOwnership: BucketOwnerEnforced}]
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-query-results
+            Status: Enabled
+            ExpirationInDays: 7
+            AbortIncompleteMultipartUpload: {DaysAfterInitiation: 1}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+        - {Key: DataClass, Value: ephemeral}
+
+  QueryResultsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref QueryResultsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: s3:*
+            Resource:
+              - !GetAtt QueryResultsBucket.Arn
+              - !Sub ${QueryResultsBucket.Arn}/*
+            Condition:
+              Bool: {"aws:SecureTransport": "false"}
+
+  GlueDatabase:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Sub finops_${Environment}
+        Description: CURATED and ML tables of FinOps Autopilot (mapping from the local catalogue).
+        LocationUri: !Sub s3://${DataLakeBucket}/curated/
+
+  AppWorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Sub ${Project}-${Environment}-app
+      Description: Read-only application queries. Client settings cannot override this configuration.
+      State: ENABLED
+      RecursiveDeleteOption: true
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        PublishCloudWatchMetricsEnabled: true
+        BytesScannedCutoffPerQuery: !Ref AthenaBytesScannedCutoff
+        ResultConfiguration:
+          OutputLocation: !Sub s3://${QueryResultsBucket}/app/
+          EncryptionConfiguration: {EncryptionOption: SSE_S3}
+      Tags:
+        - {Key: Project, Value: !Ref Project}
+        - {Key: Environment, Value: !Ref Environment}
+        - {Key: Owner, Value: !Ref Owner}
+        - {Key: CostCenter, Value: !Ref CostCenter}
+
+  AthenaReadOnlyPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Query the app workgroup and read CURATED/ML prefixes only. No write to the lake.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action:
+              - athena:StartQueryExecution
+              - athena:GetQueryExecution
+              - athena:GetQueryResults
+              - athena:StopQueryExecution
+            Resource: !Sub arn:${AWS::Partition}:athena:${AWS::Region}:${AWS::AccountId}:workgroup/${AppWorkGroup}
+          - Effect: Allow
+            Action: [glue:GetDatabase, glue:GetTable, glue:GetTables, glue:GetPartitions]
+            Resource:
+              - !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:catalog
+              - !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:database/${GlueDatabase}
+              - !Sub arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:table/${GlueDatabase}/*
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource:
+              - !Sub ${DataLakeBucket.Arn}/curated/*
+              - !Sub ${DataLakeBucket.Arn}/ml/predictions/*
+          - Effect: Allow
+            Action: s3:ListBucket
+            Resource: !GetAtt DataLakeBucket.Arn
+            Condition:
+              StringLike: {"s3:prefix": ["curated/*", "ml/predictions/*"]}
+          - Effect: Allow
+            Action: [s3:GetObject, s3:PutObject, s3:GetBucketLocation, s3:ListBucket]
+            Resource:
+              - !GetAtt QueryResultsBucket.Arn
+              - !Sub ${QueryResultsBucket.Arn}/app/*
+
+Outputs:
+  DataLakeBucketName:
+    Value: !Ref DataLakeBucket
+    Export: {Name: !Sub "${Project}-${Environment}-data-lake-bucket"}
+  DataLakeBucketArn:
+    Value: !GetAtt DataLakeBucket.Arn
+    Export: {Name: !Sub "${Project}-${Environment}-data-lake-arn"}
+  QueryResultsBucketName:
+    Value: !Ref QueryResultsBucket
+  GlueDatabaseName:
+    Value: !Ref GlueDatabase
+    Export: {Name: !Sub "${Project}-${Environment}-glue-database"}
+  AppWorkGroupName:
+    Value: !Ref AppWorkGroup
+    Export: {Name: !Sub "${Project}-${Environment}-athena-workgroup"}
+  AthenaReadOnlyPolicyArn:
+    Value: !Ref AthenaReadOnlyPolicy
+    Export: {Name: !Sub "${Project}-${Environment}-athena-readonly-policy"}

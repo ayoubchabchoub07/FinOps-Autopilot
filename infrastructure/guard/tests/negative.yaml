@@ -1,0 +1,95 @@
+# Each document is a deliberately unsafe template. scripts/policy.py requires cfn-guard to
+# FAIL the listed rule on it. These files are test fixtures and must never be deployed.
+cases:
+  - name: bucket without encryption
+    expect_fail: s3_bucket_encrypted
+    template:
+      Resources:
+        Lake:
+          Type: AWS::S3::Bucket
+          Properties:
+            PublicAccessBlockConfiguration:
+              {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+  - name: bucket with public access allowed
+    expect_fail: s3_bucket_not_public
+    template:
+      Resources:
+        Lake:
+          Type: AWS::S3::Bucket
+          Properties:
+            BucketEncryption:
+              ServerSideEncryptionConfiguration:
+                - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+            PublicAccessBlockConfiguration:
+              {BlockPublicAcls: false, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+  - name: persistent data deleted with the stack
+    expect_fail: persistent_data_is_retained
+    template:
+      Resources:
+        Lake:
+          Type: AWS::S3::Bucket
+          DeletionPolicy: Delete
+          UpdateReplacePolicy: Delete
+          Properties:
+            BucketEncryption:
+              ServerSideEncryptionConfiguration:
+                - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+            PublicAccessBlockConfiguration:
+              {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+            Tags: [{Key: DataClass, Value: persistent}]
+  - name: admin port open to the world
+    expect_fail: no_world_open_ingress
+    template:
+      Resources:
+        Open:
+          Type: AWS::EC2::SecurityGroup
+          Properties:
+            GroupDescription: unsafe
+            SecurityGroupIngress:
+              - {IpProtocol: tcp, FromPort: 3000, ToPort: 3000, CidrIp: 0.0.0.0/0}
+  - name: role with full wildcard
+    expect_fail: iam_role_no_full_wildcard
+    template:
+      Resources:
+        Admin:
+          Type: AWS::IAM::Role
+          Properties:
+            AssumeRolePolicyDocument: {Version: "2012-10-17", Statement: []}
+            Policies:
+              - PolicyName: all
+                PolicyDocument:
+                  Version: "2012-10-17"
+                  Statement: [{Effect: Allow, Action: "*", Resource: "*"}]
+  - name: managed policy with full wildcard
+    expect_fail: iam_policy_no_full_wildcard
+    template:
+      Resources:
+        All:
+          Type: AWS::IAM::ManagedPolicy
+          Properties:
+            PolicyDocument:
+              Version: "2012-10-17"
+              Statement: [{Effect: Allow, Action: ["*"], Resource: "*"}]
+  - name: permanent access key
+    expect_fail: no_long_lived_access_keys
+    template:
+      Resources:
+        Bot:
+          Type: AWS::IAM::User
+        Key:
+          Type: AWS::IAM::AccessKey
+          Properties: {UserName: bot}
+  - name: log group kept forever
+    expect_fail: log_groups_have_retention
+    template:
+      Resources:
+        Logs:
+          Type: AWS::Logs::LogGroup
+          Properties: {LogGroupName: /x}
+  - name: plain http listener
+    expect_fail: listeners_use_https
+    template:
+      Resources:
+        Http:
+          Type: AWS::ElasticLoadBalancingV2::Listener
+          Properties: {Protocol: HTTP, Port: 80}

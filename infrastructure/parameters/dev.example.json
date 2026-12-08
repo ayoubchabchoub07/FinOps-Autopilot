@@ -1,0 +1,50 @@
+{
+  "_comment": "EXAMPLE ONLY. Copy each block to infrastructure/parameters/<stack>.dev.json in CloudFormation parameter-file format once gate G04 is approved. No real account, region, ARN, e-mail or secret belongs in Git.",
+  "foundation": {
+    "Environment": "dev",
+    "Owner": "REPLACE_OWNER",
+    "CostCenter": "REPLACE_COST_CENTER",
+    "GitHubOrg": "REPLACE_GITHUB_ORG",
+    "GitHubRepo": "FinOps-Autopilot",
+    "CreateOidcProvider": "false",
+    "ExistingOidcProviderArn": "REPLACE_IF_PROVIDER_EXISTS",
+    "MonthlyBudgetUsd": "REPLACE_APPROVED_CEILING",
+    "BudgetEmail": "REPLACE_ALERT_ADDRESS"
+  },
+  "data": {
+    "Environment": "dev",
+    "Owner": "REPLACE_OWNER",
+    "CostCenter": "REPLACE_COST_CENTER",
+    "AthenaBytesScannedCutoff": "1073741824"
+  },
+  "pipeline": {
+    "Environment": "dev",
+    "Owner": "REPLACE_OWNER",
+    "CostCenter": "REPLACE_COST_CENTER",
+    "ScheduleState": "DISABLED",
+    "LogRetentionDays": "14"
+  },
+  "ml": {
+    "Environment": "dev",
+    "Owner": "REPLACE_OWNER",
+    "CostCenter": "REPLACE_COST_CENTER"
+  },
+  "ai": {
+    "Environment": "dev",
+    "BedrockModelArn": "REPLACE_WITH_MODEL_APPROVED_UNDER_G05",
+    "GuardrailArn": ""
+  },
+  "app": {
+    "Environment": "dev",
+    "Owner": "REPLACE_OWNER",
+    "CostCenter": "REPLACE_COST_CENTER",
+    "CertificateArn": "REPLACE_ACM_CERTIFICATE_ARN",
+    "AllowedIngressCidr": "REPLACE_CLIENT_RANGE_NOT_0.0.0.0/0",
+    "ApiImage": "REPLACE_ECR_IMAGE_DIGEST",
+    "WebImage": "REPLACE_ECR_IMAGE_DIGEST",
+    "GrafanaImage": "REPLACE_ECR_IMAGE_DIGEST",
+    "DesiredCount": "0",
+    "ApiTokensSecretArn": "REPLACE_SECRET_ARN",
+    "GrafanaAdminSecretArn": "REPLACE_SECRET_ARN"
+  }
+}

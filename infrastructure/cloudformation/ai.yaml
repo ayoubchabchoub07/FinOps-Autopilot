@@ -1,0 +1,48 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >-
+  FinOps Autopilot - assistant. Least-privilege policy to call ONE approved Bedrock model
+  (identifier is a parameter, gate G05) and an optional guardrail. NOT DEPLOYED (G04/G05).
+
+Parameters:
+  Project:
+    Type: String
+    Default: finops-autopilot
+  Environment:
+    Type: String
+    AllowedValues: [dev, demo]
+  BedrockModelArn:
+    Type: String
+    AllowedPattern: "^arn:aws[a-z-]*:bedrock:[a-z0-9-]*:[0-9]*:(foundation-model|inference-profile)/.+$"
+    Description: ARN of the single model approved under G05. No default on purpose.
+  GuardrailArn:
+    Type: String
+    Default: ""
+    Description: Optional Bedrock Guardrail ARN. A complement to the SQL validator, never a replacement.
+
+Conditions:
+  HasGuardrail: !Not [!Equals [!Ref GuardrailArn, ""]]
+
+Resources:
+  AssistantModelPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Invoke the approved model only; no model management, no other model.
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: InvokeApprovedModel
+            Effect: Allow
+            Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+            Resource: !Ref BedrockModelArn
+          - !If
+            - HasGuardrail
+            - Sid: ApplyGuardrail
+              Effect: Allow
+              Action: bedrock:ApplyGuardrail
+              Resource: !Ref GuardrailArn
+            - !Ref AWS::NoValue
+
+Outputs:
+  AssistantModelPolicyArn:
+    Value: !Ref AssistantModelPolicy
+    Export: {Name: !Sub "${Project}-${Environment}-assistant-model-policy"}

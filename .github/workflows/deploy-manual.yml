@@ -1,0 +1,91 @@
+name: Deploy manually (execute one reviewed Change Set)
+
+# Executes ONE already-reviewed Change Set. Requirements, all enforced here:
+#   * manual trigger with the exact Change Set ARN and the commit SHA that produced it;
+#   * a protected GitHub environment (`deploy-dev` / `deploy-demo`) with required reviewers,
+#     distinct from the person who opened the pull request;
+#   * the Change Set must carry the same commit tag and contain no Remove / Replacement.
+# NOT RUN YET: requires gates G04/G06 and explicit user consent for every execution.
+
+on:
+  workflow_dispatch:
+    inputs:
+      change_set_arn:
+        description: ARN of the reviewed Change Set
+        required: true
+        type: string
+      commit_sha:
+        description: Full commit SHA the Change Set was created from
+        required: true
+        type: string
+      environment_name:
+        description: Target environment
+        required: true
+        type: choice
+        options: [dev, demo]
+      confirm:
+        description: Type EXECUTE to confirm this spends money and changes AWS resources
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ inputs.environment_name }}
+  cancel-in-progress: false
+
+jobs:
+  execute:
+    if: inputs.confirm == 'EXECUTE'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: deploy-${{ inputs.environment_name }}
+    steps:
+      - name: Refuse anything but the reviewed commit
+        run: |
+          set -euo pipefail
+          echo "${{ inputs.commit_sha }}" | grep -Eq '^[0-9a-f]{40}$'
+          test "${{ inputs.commit_sha }}" = "${{ github.sha }}"
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.commit_sha }}
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: deploy-${{ github.run_id }}
+      - name: Fail closed on commit mismatch, removal or replacement
+        env:
+          ARN: ${{ inputs.change_set_arn }}
+        run: |
+          set -euo pipefail
+          aws cloudformation describe-change-set --change-set-name "$ARN" > changeset.json
+          python - <<'PY'
+          import json, sys
+          cs = json.load(open("changeset.json"))
+          tags = {t["Key"]: t["Value"] for t in cs.get("Tags", [])}
+          problems = []
+          if cs.get("Status") != "CREATE_COMPLETE" or cs.get("ExecutionStatus") != "AVAILABLE":
+              problems.append("change set is not available")
+          if tags.get("CommitSha") != "${{ inputs.commit_sha }}":
+              problems.append("change set was not created from this commit")
+          for change in cs.get("Changes", []):
+              rc = change["ResourceChange"]
+              if rc["Action"] == "Remove" or rc.get("Replacement", "False") != "False":
+                  problems.append(f"unexpected {rc['Action']}/replacement on {rc['LogicalResourceId']}")
+          if problems:
+              sys.exit("BLOCKED: " + "; ".join(problems))
+          PY
+      - name: Execute the reviewed Change Set
+        env:
+          ARN: ${{ inputs.change_set_arn }}
+        run: |
+          set -euo pipefail
+          STACK=$(python -c "import json;print(json.load(open('changeset.json'))['StackName'])")
+          aws cloudformation execute-change-set --change-set-name "$ARN"
+          aws cloudformation wait stack-update-complete --stack-name "$STACK" \
+            || aws cloudformation wait stack-create-complete --stack-name "$STACK"
+          aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query 'Stacks[0].[StackName,StackStatus]' --output text >> "$GITHUB_STEP_SUMMARY"

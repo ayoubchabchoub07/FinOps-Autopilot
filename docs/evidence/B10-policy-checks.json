@@ -1,0 +1,78 @@
+{
+  "versions": {
+    "cfn-lint": "cfn-lint 1.62.0",
+    "cfn-guard": "cfn-guard 3.4.0",
+    "opa": "Version: 1.23.0"
+  },
+  "cfn_lint": {
+    "ai.yaml": "PASS",
+    "app.yaml": "PASS",
+    "data.yaml": "PASS",
+    "demo-optimizable.yaml": "PASS",
+    "foundation.yaml": "PASS",
+    "ml.yaml": "PASS",
+    "pipeline.yaml": "PASS"
+  },
+  "guard_templates": {
+    "ai.yaml": "PASS",
+    "app.yaml": "PASS",
+    "data.yaml": "PASS",
+    "demo-optimizable.yaml": "PASS",
+    "foundation.yaml": "PASS",
+    "ml.yaml": "PASS",
+    "pipeline.yaml": "PASS"
+  },
+  "guard_negative": {
+    "bucket without encryption": "FAIL as expected (s3_bucket_encrypted)",
+    "bucket with public access allowed": "FAIL as expected (s3_bucket_not_public)",
+    "persistent data deleted with the stack": "FAIL as expected (persistent_data_is_retained)",
+    "admin port open to the world": "FAIL as expected (no_world_open_ingress)",
+    "role with full wildcard": "FAIL as expected (iam_role_no_full_wildcard)",
+    "managed policy with full wildcard": "FAIL as expected (iam_policy_no_full_wildcard)",
+    "permanent access key": "FAIL as expected (no_long_lived_access_keys)",
+    "log group kept forever": "FAIL as expected (log_groups_have_retention)",
+    "plain http listener": "FAIL as expected (listeners_use_https)"
+  },
+  "opa": {
+    "proposal: allowed dev downsize": "PASS",
+    "proposal: production is never modified": "PASS",
+    "proposal: unknown environment": "PASS",
+    "proposal: environment missing": "PASS",
+    "proposal: data-bearing resource": "PASS",
+    "proposal: metrics missing": "PASS",
+    "proposal: window too short": "PASS",
+    "proposal: window missing": "PASS",
+    "proposal: stack not approved": "PASS",
+    "proposal: resource not in any stack": "PASS",
+    "proposal: risk score at limit": "PASS",
+    "proposal: risk score missing": "PASS",
+    "proposal: parameter outside allowlist": "PASS",
+    "proposal: target size not allowed": "PASS",
+    "proposal: requester not authorised": "PASS",
+    "proposal: no change at all": "PASS",
+    "execution: fully approved change set": "PASS",
+    "execution: proposal policy denied": "PASS",
+    "execution: pull request not approved": "PASS",
+    "execution: commit changed after review": "PASS",
+    "execution: commit is a branch name": "PASS",
+    "execution: parameters changed after review": "PASS",
+    "execution: another stack": "PASS",
+    "execution: unexpected removal": "PASS",
+    "execution: unexpected replacement": "PASS",
+    "execution: conditional replacement": "PASS",
+    "execution: extra resource touched": "PASS",
+    "execution: empty change set": "PASS",
+    "execution: change list missing": "PASS",
+    "execution: approval missing": "PASS",
+    "execution: approval for another change set": "PASS",
+    "execution: approver not authorised": "PASS",
+    "execution: author approves own change": "PASS"
+  },
+  "summary": {
+    "templates": 7,
+    "guard_negative_cases": 9,
+    "opa_cases": 33,
+    "failures": [],
+    "status": "PASS"
+  }
+}

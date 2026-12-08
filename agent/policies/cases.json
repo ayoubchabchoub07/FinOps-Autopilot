@@ -1,0 +1,1919 @@
+{
+ "proposal": [
+  {
+   "name": "allowed dev downsize",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": []
+  },
+  {
+   "name": "production is never modified",
+   "input": {
+    "resource": {
+     "environment": "prod",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "prod_environment"
+   ]
+  },
+  {
+   "name": "unknown environment",
+   "input": {
+    "resource": {
+     "environment": null,
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unknown_environment"
+   ]
+  },
+  {
+   "name": "environment missing",
+   "input": {
+    "resource": {
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unknown_environment"
+   ]
+  },
+  {
+   "name": "data-bearing resource",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": true,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "data_risk"
+   ]
+  },
+  {
+   "name": "metrics missing",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": true
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "metrics_insufficient"
+   ]
+  },
+  {
+   "name": "window too short",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 5,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "metrics_insufficient"
+   ]
+  },
+  {
+   "name": "window missing",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "metrics_insufficient"
+   ]
+  },
+  {
+   "name": "stack not approved",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "someone-elses-stack"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unmanaged_stack"
+   ]
+  },
+  {
+   "name": "resource not in any stack",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": null
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unmanaged_stack"
+   ]
+  },
+  {
+   "name": "risk score at limit",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 50
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "risk_too_high"
+   ]
+  },
+  {
+   "name": "risk score missing",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {},
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "risk_too_high"
+   ]
+  },
+  {
+   "name": "parameter outside allowlist",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "ImageId",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "change_not_allowlisted"
+   ]
+  },
+  {
+   "name": "target size not allowed",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "nano"
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "below_minimum_size"
+   ]
+  },
+  {
+   "name": "requester not authorised",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "change": {
+     "parameter": "InstanceSize",
+     "from": "large",
+     "to": "medium"
+    },
+    "authorization": {
+     "requested_by": "intruder"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unauthorized_requester"
+   ]
+  },
+  {
+   "name": "no change at all",
+   "input": {
+    "resource": {
+     "environment": "dev",
+     "observation_days": 30,
+     "cloudformation_stack_id": "demo-stack-optimizable"
+    },
+    "finding": {
+     "data_risk": false,
+     "metrics_missing": false
+    },
+    "risk": {
+     "score": 10
+    },
+    "authorization": {
+     "requested_by": "finops-agent"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "below_minimum_size",
+    "change_not_allowlisted"
+   ]
+  }
+ ],
+ "execution": [
+  {
+   "name": "fully approved change set",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": []
+  },
+  {
+   "name": "proposal policy denied",
+   "input": {
+    "proposal_policy_result": "deny",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "policy_denied"
+   ]
+  },
+  {
+   "name": "pull request not approved",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": false,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "pr_not_approved"
+   ]
+  },
+  {
+   "name": "commit changed after review",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "ffffffffffffffffffffffffffffffffffffffff",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "commit_mismatch"
+   ]
+  },
+  {
+   "name": "commit is a branch name",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "main",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "commit_mismatch"
+   ]
+  },
+  {
+   "name": "parameters changed after review",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "parameters_changed"
+   ]
+  },
+  {
+   "name": "another stack",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "prod-stack",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "stack_mismatch"
+   ]
+  },
+  {
+   "name": "unexpected removal",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Remove",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "unexpected replacement",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "True"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "conditional replacement",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "Conditional"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "extra resource touched",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      },
+      {
+       "logical_id": "DataVolume",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "empty change set",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": []
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "change list missing",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "unexpected_remove_or_replace"
+   ]
+  },
+  {
+   "name": "approval missing",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {},
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "approver_not_authorized",
+    "changeset_not_approved"
+   ]
+  },
+  {
+   "name": "approval for another change set",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/19"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "changeset_not_approved"
+   ]
+  },
+  {
+   "name": "approver not authorised",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "finops-agent"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "random-user",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "approver_not_authorized"
+   ]
+  },
+  {
+   "name": "author approves own change",
+   "input": {
+    "proposal_policy_result": "allow",
+    "proposal": {
+     "stack_id": "demo-stack-optimizable",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "expected_logical_ids": [
+      "DemoInstance"
+     ]
+    },
+    "pull_request": {
+     "approved": true,
+     "merge_commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "author": "approver-demo"
+    },
+    "change_set": {
+     "arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1",
+     "stack_id": "demo-stack-optimizable",
+     "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+     "parameters_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+     "changes": [
+      {
+       "logical_id": "DemoInstance",
+       "action": "Modify",
+       "replacement": "False"
+      }
+     ]
+    },
+    "approval": {
+     "approved": true,
+     "approver": "approver-demo",
+     "change_set_arn": "arn:aws:cloudformation:demo:000000000000:changeSet/demo/1"
+    },
+    "policy": {
+     "version": "demo-1",
+     "status": "PROPOSED - gate G08 is open; these names are demo placeholders, not approvals",
+     "approved_stacks": [
+      "demo-stack-optimizable"
+     ],
+     "allowed_parameters": [
+      "InstanceSize"
+     ],
+     "allowed_instance_types": [
+      "small",
+      "medium",
+      "large"
+     ],
+     "max_risk_score": 50,
+     "proposers": [
+      "finops-agent"
+     ],
+     "approvers": [
+      "approver-demo"
+     ],
+     "parameter_files": {
+      "demo-stack-optimizable": "infrastructure/parameters/demo-optimizable.dev.json"
+     }
+    }
+   },
+   "expected_deny": [
+    "approver_is_author"
+   ]
+  }
+ ]
+}

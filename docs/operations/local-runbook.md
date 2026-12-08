@@ -99,3 +99,28 @@ Contrôle spécifique Linux : `python -m scripts.tests.check_secret_permissions`
 Le workflow `.github/workflows/ci.yml` reprend ces commandes sur les PR, sans
 déploiement ni identifiants AWS. Son déclenchement distant n'a pas été exécuté
 dans cette mission locale ; voir les [preuves B01](../evidence/B01.md).
+
+## Plateforme complète avec données (B06–B09)
+
+```powershell
+python scripts/tasks.py setup        # installe aussi les dépendances ML (--all-groups)
+python scripts/pipeline.py           # génère, ingère, CLEAN, CURATED, ML, agent ; écrit .env
+python scripts/tasks.py dev
+python scripts/acceptance.py         # compare l'application aux fichiers Parquet
+```
+
+`pipeline.py` réutilise tout résultat identique : le rejouer redonne les mêmes
+identifiants. `--skip-spark` saute les deux étapes Spark quand les snapshots existent.
+Si plusieurs snapshots PASS existent dans un dossier de sortie, le script refuse de
+choisir : utiliser un dossier neuf (`--clean`, `--curated`).
+
+Sans `FINOPS_CURATED_RUN_ID` dans `.env`, la stack démarre quand même : l'API répond
+503 `data_unavailable` et les écrans n'affichent aucun chiffre. `/api/health/data`
+indique l'état des deux sources. Le test `smoke` reste valable sans données ;
+`acceptance.py` exige le pipeline.
+
+Grafana : dashboard « FinOps overview » provisionné depuis `grafana/dashboards/`
+(régénérer avec `python scripts/build_dashboards.py`). Il lit l'API, pas les fichiers.
+
+Contrôles d'infrastructure sans AWS : `python scripts/policy.py`.
+Suite : [validation locale](../evidence/local-acceptance.md), [script de soutenance](../demo/defense-script.md).
