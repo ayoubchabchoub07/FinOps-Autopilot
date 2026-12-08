@@ -1,0 +1,775 @@
+{
+  "clean_snapshot": "afab12b7198c38253ca0033afaba28b8e8adca440ed63e199f743d4d6042ba69",
+  "snapshot": "d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e",
+  "tables": {
+    "daily_cost_by_account": {
+      "columns": {
+        "account_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cost_amount": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "cost_basis": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "currency": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "last_ingested_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "missing_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "bigint"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        },
+        "observation_status": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": false,
+          "spark": "string"
+        },
+        "observed_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "record_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "region": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "usage_date": {
+          "athena": "date",
+          "duckdb": "DATE",
+          "nullable": true,
+          "spark": "date"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/daily_cost_by_account"
+    },
+    "daily_cost_by_service": {
+      "columns": {
+        "account_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cost_amount": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "cost_basis": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "currency": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "last_ingested_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "missing_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "bigint"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        },
+        "observation_status": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": false,
+          "spark": "string"
+        },
+        "observed_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "record_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "region": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "service_name": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "usage_date": {
+          "athena": "date",
+          "duckdb": "DATE",
+          "nullable": true,
+          "spark": "date"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/daily_cost_by_service"
+    },
+    "daily_cost_by_team": {
+      "columns": {
+        "account_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cost_amount": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "cost_basis": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "currency": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "last_ingested_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "missing_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "bigint"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        },
+        "observation_status": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": false,
+          "spark": "string"
+        },
+        "observed_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "record_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "region": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "team": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "usage_date": {
+          "athena": "date",
+          "duckdb": "DATE",
+          "nullable": true,
+          "spark": "date"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/daily_cost_by_team"
+    },
+    "daily_k8s_usage": {
+      "columns": {
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "allocated_cost_amount": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "allocated_observed_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "cluster_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "container": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cost_basis": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cpu_request_cores_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "cpu_request_cores_mean": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "cpu_request_utilization": {
+          "athena": "double",
+          "duckdb": "DOUBLE",
+          "nullable": true,
+          "spark": "double"
+        },
+        "cpu_usage_cores_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "cpu_usage_cores_mean": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "currency": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "first_observation_time": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "last_ingested_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "last_observation_time": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "memory_request_bytes_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "memory_request_bytes_mean": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "memory_usage_bytes_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "memory_usage_bytes_mean": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        },
+        "namespace": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "quality_flags": {
+          "athena": "array<string>",
+          "duckdb": "VARCHAR[]",
+          "nullable": false,
+          "spark": "array<string>"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "sample_count": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": false,
+          "spark": "bigint"
+        },
+        "usage_date": {
+          "athena": "date",
+          "duckdb": "DATE",
+          "nullable": true,
+          "spark": "date"
+        },
+        "workload": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/daily_k8s_usage"
+    },
+    "finops_budgets": {
+      "columns": {
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "budget_amount": {
+          "athena": "decimal(38,12)",
+          "duckdb": "DECIMAL(38,12)",
+          "nullable": true,
+          "spark": "decimal(38,12)"
+        },
+        "cost_basis": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "currency": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "effective_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "INTEGER",
+          "nullable": true,
+          "spark": "int"
+        },
+        "owner": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "period_month": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "scope_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "scope_type": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "INTEGER",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/finops_budgets"
+    },
+    "resource_inventory_snapshot": {
+      "columns": {
+        "account_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "adapter": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "attachment_state": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "business_key": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "cloudformation_stack_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "data_source": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "dataset": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "ingested_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "ingestion_run_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "metrics_coverage": {
+          "athena": "map<string,string>",
+          "duckdb": "MAP(VARCHAR, VARCHAR)",
+          "nullable": true,
+          "spark": "map<string,string>"
+        },
+        "month": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        },
+        "raw_line": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "bigint"
+        },
+        "raw_object_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "region": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "resource_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "resource_type": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "revision": {
+          "athena": "bigint",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "bigint"
+        },
+        "role": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "run_id": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "snapshot_at": {
+          "athena": "timestamp",
+          "duckdb": "TIMESTAMP WITH TIME ZONE",
+          "nullable": true,
+          "spark": "timestamp"
+        },
+        "snapshot_date": {
+          "athena": "date",
+          "duckdb": "DATE",
+          "nullable": true,
+          "spark": "date"
+        },
+        "source_file": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "source_scope": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "state": {
+          "athena": "string",
+          "duckdb": "VARCHAR",
+          "nullable": true,
+          "spark": "string"
+        },
+        "tags": {
+          "athena": "map<string,string>",
+          "duckdb": "MAP(VARCHAR, VARCHAR)",
+          "nullable": true,
+          "spark": "map<string,string>"
+        },
+        "year": {
+          "athena": "int",
+          "duckdb": "BIGINT",
+          "nullable": true,
+          "spark": "int"
+        }
+      },
+      "format": "parquet",
+      "partition_keys": [
+        "year",
+        "month"
+      ],
+      "path": "curated/d1a4d7518916e1e2027caf08ac7060604da73d367bdd52a6ea3286bd3b19c67e/resource_inventory_snapshot"
+    }
+  },
+  "version": "1.0"
+}

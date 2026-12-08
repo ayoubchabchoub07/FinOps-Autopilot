@@ -8,7 +8,8 @@ fonctionnent. **B01 : PARTIAL** (déclenchement réel de CI sur PR non observé)
 **B02 : PASS** après non-régression. **B03 : PASS** le 17 novembre 2026 :
 contrats et ingestion RAW locale. **B04 : PASS** le 23 novembre 2026 :
 normalisation PySpark RAW → CLEAN, quarantine et snapshots Parquet vérifiés localement.
-B05–B16 ne sont pas commencés.
+B05 : agrégats CURATED, catalogue DuckDB et KPI communs ; voir les
+[résultats exécutés](docs/evidence/B05.md). B06–B16 ne sont pas commencés.
 Aucun déploiement AWS n'a été effectué.
 
 ## B01 — Lancer et vérifier le socle
@@ -152,4 +153,21 @@ emplacement d'origine ; ils n'ont pas été déplacés ou réécrits.
 
 CloudFormation reste l'IaC approuvée. Aucun template cloud ni workflow de
 déploiement n'est ajouté par B01. AWS exige les gates du plan et une autorisation
-explicite. B05 et les batches suivants attendent également cette autorisation.
+explicite. B06 et les batches suivants attendent également cette autorisation.
+
+## B05 — Produire CURATED et interroger les KPI
+
+À partir d'un snapshot CLEAN B04 complet, sélectionné explicitement :
+
+```powershell
+python scripts/etl.py curate --clean-root .local/B04-output --clean-run-id <run_id_B04> --output .local/B05-output
+```
+
+Ce job écrit cinq tables métier et une table budgets, un catalogue de schémas,
+des vues SQL et une réconciliation contrôlée. Les budgets sont vides par défaut.
+Les sources, rôles, devises et bases restent distincts ; OpenCost n'est jamais ajouté
+à la facture. DuckDB et ses dépendances sont installés par `uv sync --frozen`.
+
+- [Lancement et requêtes Windows/Python](docs/operations/clean-to-curated.md).
+- [Dimensions, SQL et formules KPI](docs/data-contracts/kpis.md).
+- [Preuves B05](docs/evidence/B05.md) et [ADR-014](docs/adr/ADR-014-curated-kpis-catalogue.md).
