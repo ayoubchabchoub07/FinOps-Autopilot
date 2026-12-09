@@ -1,7 +1,11 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   FinOps Autopilot - assistant. Least-privilege policy to call ONE approved Bedrock model
-  (identifier is a parameter, gate G05) and an optional guardrail. NOT DEPLOYED (G04/G05).
+  (identifier is a parameter, gate G05) and an optional guardrail.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 
 Parameters:
   Project:
@@ -14,6 +18,14 @@ Parameters:
     Type: String
     AllowedPattern: "^arn:aws[a-z-]*:bedrock:[a-z0-9-]*:[0-9]*:(foundation-model|inference-profile)/.+$"
     Description: ARN of the single model approved under G05. No default on purpose.
+  FoundationModelId:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^[a-z0-9.:-]+$"
+    Description: >-
+      Only when BedrockModelArn is an inference profile: the foundation model behind it
+      (for example anthropic.claude-haiku-4-5-20251001-v1:0). Bedrock checks the caller on
+      the profile and on that model in every region the profile routes to.
   GuardrailArn:
     Type: String
     Default: ""
@@ -21,6 +33,7 @@ Parameters:
 
 Conditions:
   HasGuardrail: !Not [!Equals [!Ref GuardrailArn, ""]]
+  HasFoundationModel: !Not [!Equals [!Ref FoundationModelId, ""]]
 
 Resources:
   AssistantModelPolicy:
@@ -33,7 +46,12 @@ Resources:
           - Sid: InvokeApprovedModel
             Effect: Allow
             Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
-            Resource: !Ref BedrockModelArn
+            Resource:
+              - !Ref BedrockModelArn
+              - !If
+                - HasFoundationModel
+                - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelId}"
+                - !Ref "AWS::NoValue"
           - !If
             - HasGuardrail
             - Sid: ApplyGuardrail

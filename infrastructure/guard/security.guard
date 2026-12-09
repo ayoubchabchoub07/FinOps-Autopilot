@@ -87,6 +87,17 @@ rule log_groups_have_retention when %log_groups !empty {
         <<CloudWatch log groups must declare a retention period>>
 }
 
+# A literal protocol must be HTTPS. The only other accepted form is the app template's
+# choice on the HasCertificate condition, whose certificate branch must be HTTPS: plain HTTP
+# then exists only when no certificate was given (ADR-007), never as a fixed value.
 rule listeners_use_https when %listeners !empty {
-    %listeners.Properties.Protocol == 'HTTPS' <<Load balancer listeners must use HTTPS>>
+    %listeners.Properties.Protocol {
+        when this is_string {
+            this == 'HTTPS' <<Load balancer listeners must use HTTPS>>
+        }
+        when this is_struct {
+            this.'Fn::If'[0] == 'HasCertificate' <<A conditional listener protocol must depend on HasCertificate>>
+            this.'Fn::If'[1] == 'HTTPS' <<The certificate branch of a listener must be HTTPS>>
+        }
+    }
 }

@@ -82,6 +82,24 @@ Statut de cette section : **PARTIELLE** ; la stack `app` ne peut pas encore êtr
   Sans domaine, `app.yaml` devra être revu (HTTP restreint à la plage cliente), ce qui
   demandera une nouvelle décision ici.
 
+## Décision du 2026-12-09, complément (approuvée par l'utilisateur)
+
+Statut de cette section : **ACCEPTÉE pour la démonstration `dev`**. Elle lève l'attente
+sur le nom de domaine.
+
+- Pas de domaine, donc pas de certificat : l'ALB écoute en **HTTP sur le port 80**,
+  ouvert à la seule adresse IP publique du poste de l'utilisateur (`/32`).
+- Conséquence acceptée : le jeton d'accès et le mot de passe Grafana circulent en clair
+  entre ce poste et l'ALB. À ne pas réutiliser ailleurs ; à remplacer par HTTPS dès qu'un
+  domaine existe (il suffit de fournir `CertificateArn`, le template repasse en 443).
+- `app.yaml` : `CertificateArn` devient facultatif ; un seul listener, HTTPS si un
+  certificat est fourni, HTTP sinon. La règle Guard `listeners_use_https` refuse toujours
+  un protocole HTTP écrit en dur et n'accepte que ce choix conditionnel.
+- Nouveau paramètre `AsOf` : la date « du jour » de la démonstration, car le jeu de
+  données s'arrête en 2025.
+- La stack reste en service entre deux démonstrations à la demande de l'utilisateur
+  (coût fixe de l'ALB et d'une tâche Fargate, voir ADR-005 pour le plafond).
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir
