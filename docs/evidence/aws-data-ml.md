@@ -31,13 +31,43 @@ Les trois rôles synthétiques hors fixture totalisent **241 921,12 USD** et nov
 **22 241,95 USD** : ce sont les valeurs de référence de
 [local-acceptance.md](local-acceptance.md).
 
+## ETL sur Glue (stack `pipeline`)
+
+| Étape | Résultat |
+|---|---|
+| Tests locaux sur l'image Spark 4.1.1 / Python 3.13 | 40 réussis, 1 ignoré (`data/tests/glue`, `b04`, `b05`) |
+| Mêmes tests sur Spark 3.5.4 / Python 3.11 (Glue 5.0) | 16 échecs : `Column.try_cast` n'existe qu'à partir de Spark 4. D'où le passage du template à **Glue 6.0** |
+| Change Set `preview-bf155b5fb64e-wip` sur `finops-autopilot-pipeline-dev` | 8 ressources ajoutées, approuvé par l'utilisateur, `CREATE_COMPLETE` |
+| Exécution `manual-20261209-01` | Échec : le paquet de code n'incluait pas `data.contracts` |
+| Exécution `manual-20261209-02` | Échec : les processus Python de Spark ne trouvaient pas le paquet |
+| Exécution `manual-20261209-03` | `SUCCEEDED` : les deux jobs passent |
+
+Résultat de l'exécution réussie :
+
+- CLEAN `99026f3c…385e` : 2 195 lignes lues, 2 195 acceptées, 0 rejetée, statut `PASS`.
+- CURATED `7a679936…4b5e` : mêmes nombres de lignes par table que le snapshot local,
+  réconciliation `PASS` sur les trois agrégats de coût.
+- Le snapshot a été retéléchargé, vérifié par `data.analytics.snapshots.verify`, puis
+  enregistré dans Athena avec `scripts/aws_publish_curated.py --skip-upload`. Athena rend
+  les mêmes totaux que le tableau ci-dessus : **241 921,12 USD** et **22 241,95 USD**.
+- Durées Glue : 88 s et 61 s pour les jobs réussis ; 556 secondes-DPU au total, échecs
+  compris, soit environ 0,07 USD au tarif de 0,44 USD par heure-DPU (tarif non vérifié
+  pour `eu-north-1`).
+
+Les identifiants de run diffèrent de ceux du poste local : ils dépendent du hachage du
+code empaqueté. Les montants, eux, sont identiques.
+
 ## Ce que cela prouve, et ce que cela ne prouve pas
 
-- Prouvé : les fichiers Parquet écrits par Spark en local (décimaux `decimal(38,12)`,
-  dates, horodatages en microsecondes, partitions `year`/`month`) sont lus par Athena sans
+- Prouvé : les fichiers Parquet écrits par Spark (décimaux `decimal(38,12)`, dates,
+  horodatages en microsecondes, partitions `year`/`month`) sont lus par Athena sans
   conversion, et les trois vues s'y créent telles quelles.
-- **Non prouvé : l'ETL sur Glue.** Le snapshot CURATED a été calculé en local puis déposé.
-  Les scripts Glue ne sont pas écrits. Écart relevé : le code local tourne sur
-  PySpark 4.1.1 et Python 3.13, alors que le template `pipeline` demande Glue 5.0.
+- Prouvé : l'ETL tourne sur Glue 6.0 avec les transformations partagées inchangées.
+  Chaque job copie ses entrées sur son driver, lance le publieur local avec Spark en mode
+  local, puis dépose le snapshot ; un snapshot déjà présent n'est jamais réécrit.
+- Limite assumée : ce mode convient aux volumes de démonstration (quelques Mo). Il
+  n'utilise pas les workers Glue pour le calcul.
+- Non automatisé : l'enregistrement des tables dans Athena reste une étape manuelle après
+  chaque run, pour que ce que sert l'application ne change pas sans décision.
 - Non relevé : octets scannés par requête et coût réel dans la console de facturation.
 - Non testé : l'API en mode Athena (`backend/app/services/athena.py`) contre ces tables.

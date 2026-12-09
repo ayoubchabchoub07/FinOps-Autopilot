@@ -1,7 +1,11 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   FinOps Autopilot - batch pipeline. Two Glue jobs sharing the local PySpark transforms,
-  one restartable Step Functions workflow and a DISABLED daily schedule. NOT DEPLOYED (G04).
+  one restartable Step Functions workflow and a DISABLED daily schedule.
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 
 Parameters:
   Project:
@@ -93,9 +97,11 @@ Resources:
     Type: AWS::Glue::Job
     Properties:
       Name: !Sub ${Project}-${Environment}-raw-to-clean
-      Description: Same data.etl.transform.normalize as the local Spark job (shared code).
+      Description: >-
+        Same data.etl.transform.normalize as the local Spark job (shared code). The job copies
+        RAW to its driver, runs the local publisher with Spark in local mode, uploads the snapshot.
       Role: !GetAtt GlueJobRole.Arn
-      GlueVersion: "5.0"
+      GlueVersion: "6.0"
       WorkerType: G.1X
       NumberOfWorkers: 2
       Timeout: 30
@@ -111,6 +117,8 @@ Resources:
         "--enable-continuous-cloudwatch-log": "true"
         "--continuous-log-logGroup": !Ref PipelineLogGroup
         "--job-bookmark-option": job-bookmark-disable
+        "--lake-bucket": !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-bucket"}
+        "--package": scripts/finops_etl.zip
       Tags:
         Project: !Ref Project
         Environment: !Ref Environment
@@ -121,9 +129,11 @@ Resources:
     Type: AWS::Glue::Job
     Properties:
       Name: !Sub ${Project}-${Environment}-clean-to-curated
-      Description: Same data.etl.curated aggregations as the local Spark job (shared code).
+      Description: >-
+        Same data.etl.curated aggregations as the local Spark job (shared code). Reads the CLEAN
+        snapshot recorded by the first job of the same execution.
       Role: !GetAtt GlueJobRole.Arn
-      GlueVersion: "5.0"
+      GlueVersion: "6.0"
       WorkerType: G.1X
       NumberOfWorkers: 2
       Timeout: 30
@@ -139,6 +149,10 @@ Resources:
         "--enable-continuous-cloudwatch-log": "true"
         "--continuous-log-logGroup": !Ref PipelineLogGroup
         "--job-bookmark-option": job-bookmark-disable
+        "--lake-bucket": !ImportValue {"Fn::Sub": "${Project}-${Environment}-data-lake-bucket"}
+        "--package": scripts/finops_etl.zip
+        "--budgets": data/analytics/budgets.demo.json
+        "--additional-python-modules": duckdb==1.4.3
       Tags:
         Project: !Ref Project
         Environment: !Ref Environment
@@ -186,7 +200,7 @@ Resources:
             "RawToClean": {
               "Type": "Task",
               "Resource": "arn:aws:states:::glue:startJobRun.sync",
-              "Parameters": {"JobName": "${RawToClean}", "Arguments": {"--plan.$": "$.plan"}},
+              "Parameters": {"JobName": "${RawToClean}", "Arguments": {"--plan.$": "$.plan", "--execution.$": "$$.Execution.Name"}},
               "ResultPath": "$.clean",
               "Retry": [{"ErrorEquals": ["Glue.ConcurrentRunsExceededException"], "IntervalSeconds": 60, "MaxAttempts": 2}],
               "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Failed"}],
@@ -195,7 +209,7 @@ Resources:
             "CleanToCurated": {
               "Type": "Task",
               "Resource": "arn:aws:states:::glue:startJobRun.sync",
-              "Parameters": {"JobName": "${CleanToCurated}", "Arguments": {"--clean-run-id.$": "$.clean.Arguments.--run-id"}},
+              "Parameters": {"JobName": "${CleanToCurated}", "Arguments": {"--execution.$": "$$.Execution.Name"}},
               "ResultPath": "$.curated",
               "Catch": [{"ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "Failed"}],
               "End": true

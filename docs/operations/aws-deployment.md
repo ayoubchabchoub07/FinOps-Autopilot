@@ -16,7 +16,7 @@ Read the whole page before creating anything. Every step that costs money says s
 | API on AWS: tokens from a secret, Bedrock provider, Athena queries, ML results from S3 | Written and tested against fakes. **Never run against the real services.** |
 | Web and Grafana images for one Fargate task | Work locally with the same settings. **Never run on Fargate.** |
 | SageMaker training entry point and image (`ml/training/`) | Image builds (1.59 GB) and reproduces the local run when started the way SageMaker starts it, without network. **Never run on SageMaker.** |
-| Glue entry scripts | **Not written.** See section 3. |
+| Glue entry scripts | Written and run on Glue 6.0 on 9 December 2026: Athena returns the reference totals. See [evidence](../evidence/aws-data-ml.md). |
 | Optimisation agent on AWS (real GitHub and CloudFormation clients) | **Not written.** Dry-run only. |
 | Real cost data (CUR export) | **Not started.** The demo uses synthetic data. |
 
@@ -42,7 +42,9 @@ SageMaker training quota. Request them before anything else; it can take days.
 
 ## 3. Code still to write (do this on AWS, in this order)
 
-1. **ETL on Glue.** `data/etl/raw_to_clean.py` and `clean_to_curated.py` read and write
+1. **ETL on Glue. Done on 9 December 2026** (`data/etl/glue_jobs.py`, packaged by
+   `scripts/aws_package_etl.py`; tables registered by `scripts/aws_publish_curated.py`).
+   Original note: `data/etl/raw_to_clean.py` and `clean_to_curated.py` read and write
    local folders (file hashes, `Path.rglob`). On Glue they must read and write S3. Adapt
    that input/output layer, keep `data.etl.transform` and `data.etl.curated` untouched,
    then write `glue_raw_to_clean.py` and `glue_clean_to_curated.py` as thin callers. The
