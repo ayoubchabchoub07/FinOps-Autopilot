@@ -66,7 +66,12 @@ SageMaker training quota. Request them before anything else; it can take days.
    workflows cannot create it. An account administrator creates stack
    `finops-autopilot-foundation-<env>` from `infrastructure/cloudformation/foundation.yaml`
    through a Change Set in the console, and reads it before executing.
-   Cost: the three ECR repositories and the budget alert are close to free.
+   Cost: the three ECR repositories are close to free.
+   **Budget alert, outside CloudFormation.** `AWS::Budgets::Budget` is refused as a resource
+   type in `eu-north-1`, so the alert is created once with `aws budgets create-budget`:
+   monthly, the approved ceiling, e-mail alerts at 50, 80 and 100 % of actual cost. Exclude
+   credits (`CostTypes.IncludeCredit=false`), otherwise a credit-funded account shows a net
+   cost of zero and the alert never fires. Delete it with `aws budgets delete-budget`.
 2. **GitHub environments:** `preview`, `deploy-dev` (and `deploy-demo`), each with
    required reviewers. The reviewer of a deployment must not be the pull request author.
 3. **GitHub repository variables**, from the foundation stack outputs:

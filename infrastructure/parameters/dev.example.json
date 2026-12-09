@@ -7,9 +7,7 @@
     "GitHubOrg": "REPLACE_GITHUB_ORG",
     "GitHubRepo": "FinOps-Autopilot",
     "CreateOidcProvider": "false",
-    "ExistingOidcProviderArn": "REPLACE_IF_PROVIDER_EXISTS",
-    "MonthlyBudgetUsd": "REPLACE_APPROVED_CEILING",
-    "BudgetEmail": "REPLACE_ALERT_ADDRESS"
+    "ExistingOidcProviderArn": "REPLACE_IF_PROVIDER_EXISTS"
   },
   "data": {
     "Environment": "dev",

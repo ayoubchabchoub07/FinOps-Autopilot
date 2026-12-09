@@ -5,7 +5,7 @@ sur AWS n'est pas démontré.
 
 | Fichier | Rôle |
 |---|---|
-| `cloudformation/foundation.yaml` | rôles GitHub OIDC (preview ≠ deploy), ECR, budget |
+| `cloudformation/foundation.yaml` | rôles GitHub OIDC (preview ≠ deploy), ECR ; le budget est créé par l'API Budgets, hors template |
 | `cloudformation/data.yaml` | data lake S3, résultats Athena, Glue, workgroup plafonné |
 | `cloudformation/pipeline.yaml` | jobs Glue, Step Functions, planification désactivée |
 | `cloudformation/ml.yaml` | rôle SageMaker, Model Registry, aucun endpoint |

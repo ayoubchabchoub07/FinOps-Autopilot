@@ -73,6 +73,20 @@ Autre point relevé : le profil `eu.` de Haiku 4.5 route vers six régions europ
 que `ai.yaml` n'autorise qu'un ARN et que le compte est limité à `eu-north-1` par une
 politique d'organisation. À traiter avant de déployer `ai`.
 
+## Fondations (stack `foundation`) et budget
+
+| Étape | Résultat |
+|---|---|
+| Premier Change Set sur `finops-autopilot-foundation-dev` | **Refusé** avant toute création : `Unrecognized resource types: [AWS::Budgets::Budget]` dans `eu-north-1` |
+| Template corrigé (budget retiré), `py scripts/policy.py` | `"status": "PASS"` |
+| Change Set `preview-0c6b32e912c2-wip` | 7 ressources (fournisseur OIDC GitHub, 3 rôles, 3 dépôts ECR), `CREATE_COMPLETE` |
+| `aws budgets create-budget` : `finops-autopilot-dev-monthly` | 30 USD par mois sur tout le compte, crédits exclus, alertes e-mail à 50, 80 et 100 % du coût réel |
+
+Le budget couvre le compte entier, sans filtre sur le tag `Project` : le compte ne sert
+qu'à ce projet, et un filtre par tag ne compte rien tant que le tag n'est pas activé
+comme tag d'allocation des coûts. Les rôles GitHub existent mais ne sont pas utilisés :
+le déploiement se fait depuis le poste de travail (ADR-005).
+
 ## Ce que cela prouve, et ce que cela ne prouve pas
 
 - Prouvé : les fichiers Parquet écrits par Spark (décimaux `decimal(38,12)`, dates,

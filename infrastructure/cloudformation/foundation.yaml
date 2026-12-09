@@ -1,7 +1,13 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  FinOps Autopilot - foundation. GitHub OIDC roles (preview and deploy are separate),
-  image repositories, cost budget alerts. NOT DEPLOYED: requires gate G04 approval.
+  FinOps Autopilot - foundation. GitHub OIDC roles (preview and deploy are separate) and
+  image repositories. The cost budget alert is NOT here: AWS::Budgets::Budget is not a
+  CloudFormation type in every region (refused in eu-north-1), so the budget is created
+  through the Budgets API (docs/operations/aws-deployment.md, section 4).
+
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
 
 Parameters:
   Project:
@@ -27,12 +33,6 @@ Parameters:
   ExistingOidcProviderArn:
     Type: String
     Default: ""
-  MonthlyBudgetUsd:
-    Type: Number
-    MinValue: 1
-    Description: Alert threshold only. A budget never stops spending by itself.
-  BudgetEmail:
-    Type: String
 
 Conditions:
   NewProvider: !Equals [!Ref CreateOidcProvider, "true"]
@@ -255,24 +255,6 @@ Resources:
         - {Key: Environment, Value: !Ref Environment}
         - {Key: Owner, Value: !Ref Owner}
         - {Key: CostCenter, Value: !Ref CostCenter}
-
-  MonthlyBudget:
-    Type: AWS::Budgets::Budget
-    Properties:
-      Budget:
-        BudgetName: !Sub ${Project}-${Environment}-monthly
-        BudgetType: COST
-        TimeUnit: MONTHLY
-        BudgetLimit: {Amount: !Ref MonthlyBudgetUsd, Unit: USD}
-        CostFilters:
-          TagKeyValue: [!Sub "user:Project$${Project}"]
-      NotificationsWithSubscribers:
-        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE}
-          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
-        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE}
-          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
-        - Notification: {NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE}
-          Subscribers: [{SubscriptionType: EMAIL, Address: !Ref BudgetEmail}]
 
 Outputs:
   PreviewRoleArn:
