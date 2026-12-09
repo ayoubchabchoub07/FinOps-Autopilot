@@ -73,6 +73,11 @@ Parameters:
   MlRunId:
     Type: String
     Description: Identifier of the ML run the application serves.
+  RecommendationsLocation:
+    Type: String
+    Default: ""
+    AllowedPattern: "^$|^s3://.+$"
+    Description: S3 object holding the optimisation agent's dry-run output. Empty shows none.
   AsOf:
     Type: String
     Default: ""
@@ -87,6 +92,7 @@ Conditions:
   HasCertificate: !Not [!Equals [!Ref CertificateArn, ""]]
   HasAsOf: !Not [!Equals [!Ref AsOf, ""]]
   HasGrafana: !Not [!Equals [!Ref GrafanaImage, ""]]
+  HasRecommendations: !Not [!Equals [!Ref RecommendationsLocation, ""]]
 
 Resources:
   Vpc:
@@ -333,6 +339,10 @@ Resources:
             - {Name: AWS_REGION, Value: !Ref AWS::Region}
             - {Name: BEDROCK_MODEL_ID, Value: !Ref BedrockModelId}
             - !If [HasAsOf, {Name: FINOPS_AS_OF, Value: !Ref AsOf}, !Ref "AWS::NoValue"]
+            - !If
+              - HasRecommendations
+              - {Name: FINOPS_RECOMMENDATIONS_PATH, Value: !Ref RecommendationsLocation}
+              - !Ref "AWS::NoValue"
           Secrets:
             - {Name: FINOPS_API_TOKENS_JSON, ValueFrom: !Ref ApiTokensSecretArn}
           LogConfiguration:

@@ -1,6 +1,6 @@
 # Nettoyage AWS et coûts résiduels
 
-> Procédure préparée, **non exécutée** : aucune ressource AWS n'existe à ce jour.
+> Procédure préparée, **non exécutée**. Depuis le 9 décembre 2026 les six stacks existent en `eu-north-1` (voir [aws-deployment.md](aws-deployment.md), section 0) : cette page est la marche à suivre pour les retirer.
 
 ## Ressources qui coûtent même à l'arrêt
 

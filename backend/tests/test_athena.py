@@ -78,6 +78,11 @@ class FakeS3:
 
     def get_object(self, Bucket, Key):  # noqa: N803
         self.keys.append((Bucket, Key))
+        if Key.startswith("agent/"):
+            fixture = Path(__file__).resolve().parents[2] / "docs/evidence/B14-recommendations.json"
+            if Key != "agent/recommendations.json":
+                raise KeyError(Key)
+            return {"Body": io.BytesIO(fixture.read_bytes())}
         return {"Body": io.BytesIO((self.root / Key.removeprefix("ml/predictions/")).read_bytes())}
 
 
@@ -180,3 +185,17 @@ def test_identical_queries_are_answered_from_memory_and_keyed_on_parameters(stor
     conn.execute("SELECT ? AS x", ("c",))
     conn.execute("SELECT ? AS x", ("c",))
     assert len(fake.requests) == 4
+
+
+def test_recommendations_are_read_from_s3_when_published_there(stores):
+    _, hosted, _, fake, s3 = stores
+    place = {**hosted, "FINOPS_RECOMMENDATIONS_PATH": "s3://lake/agent/recommendations.json"}
+    store = AthenaStore(Settings.from_env(place), fake, s3)
+    assert len(store.recommendations()) == 7 and s3.keys[-1] == (
+        "lake",
+        "agent/recommendations.json",
+    )
+    missing = {**hosted, "FINOPS_RECOMMENDATIONS_PATH": "s3://lake/agent/absent.json"}
+    with pytest.raises(DataUnavailable, match="recommendations_unreadable"):
+        AthenaStore(Settings.from_env(missing), fake, s3).recommendations()
+    assert AthenaStore(Settings.from_env(hosted), fake, s3).recommendations() == []  # not published

@@ -10,6 +10,7 @@ The CURATED tables and the three views of data/analytics/sql/views.sql must exis
 the Glue database; the workgroup enforces the result location and the scan limit.
 """
 
+import json
 import time
 from datetime import date, datetime
 from decimal import Decimal
@@ -152,6 +153,18 @@ class AthenaStore(Store):
             cursor = self._connection().execute(sql, params, dialect, timeout)
             names = [column[0] for column in cursor.description]
             return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+
+    def recommendations(self) -> list[dict]:
+        """The agent's dry-run output, published as one S3 object. None published: no list."""
+        path = self.settings.recommendations_path or ""
+        if not path.startswith("s3://"):
+            return super().recommendations()
+        bucket, _, key = path[5:].partition("/")
+        try:
+            body = self.s3_client.get_object(Bucket=bucket, Key=key)["Body"].read()
+        except Exception as exc:  # noqa: BLE001 - absent or unreadable means nothing to show
+            raise DataUnavailable(f"recommendations_unreadable: {type(exc).__name__}") from exc
+        return json.loads(body.decode("utf-8"))["recommendations"]
 
     def _ml_text(self, name: str) -> str:
         root = self.settings.ml_root or ""
