@@ -99,6 +99,15 @@ sur le nom de domaine.
   données s'arrête en 2025.
 - La stack reste en service entre deux démonstrations à la demande de l'utilisateur
   (coût fixe de l'ALB et d'une tâche Fargate, voir ADR-005 pour le plafond).
+- **9 décembre 2026, ouverture publique.** À la demande explicite de l'utilisateur, après
+  rappel des risques, `AllowedIngressCidr` passe de `/32` à `0.0.0.0/0` pour que
+  n'importe qui puisse ouvrir la démonstration. Le template accepte désormais exactement
+  `0.0.0.0/0` (les autres `0.0.0.0/n` restent refusés) ; la règle Guard
+  `no_world_open_ingress` reste inchangée et refuse toujours une valeur écrite en dur.
+  Restent en place : le jeton exigé par l'API (401 sans jeton, vérifié) et la connexion
+  Grafana. Risques acceptés : jeton et mot de passe en clair sur des réseaux tiers,
+  balayage par des robots. À faire : changer le jeton et le mot de passe Grafana après la
+  démonstration, passer en HTTPS dès qu'un domaine existe, ou revenir à un `/32`.
 
 ## Approbation et impacts
 

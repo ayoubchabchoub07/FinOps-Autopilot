@@ -31,8 +31,9 @@ Differences from the plan below, all recorded in the ADRs:
 - After a pipeline run, re-register the tables, retrain the ML step on the new snapshot,
   upload it, then redeploy `app` with the new `CuratedRunId` and `MlRunId`: the API refuses
   an ML run trained on another snapshot.
-- The allowed client address is fixed in `AllowedIngressCidr`. If the address changes, the
-  page stops answering: redeploy `app` with the new `/32`.
+- Since 9 December 2026 `AllowedIngressCidr` is `0.0.0.0/0`: the demo is public at the
+  owner's request (ADR-007). The API still requires its token and Grafana its login. To
+  close it again, redeploy `app` with a `/32`.
 
 ## 1. What is ready and what is not
 

@@ -30,8 +30,8 @@ Parameters:
     Description: ACM certificate for HTTPS. Empty means one plain-HTTP listener on port 80 (ADR-007).
   AllowedIngressCidr:
     Type: String
-    AllowedPattern: "^(?!0\\.0\\.0\\.0/)([0-9]{1,3}\\.){3}[0-9]{1,3}/([89]|[12][0-9]|3[0-2])$"
-    Description: Client range allowed to reach the load balancer, /8 or narrower. Any 0.0.0.0/n is refused.
+    AllowedPattern: "^0\\.0\\.0\\.0/0$|^(?!0\\.0\\.0\\.0/)([0-9]{1,3}\\.){3}[0-9]{1,3}/([89]|[12][0-9]|3[0-2])$"
+    Description: Client range allowed to reach the load balancer, /8 or narrower, or 0.0.0.0/0 for a public demo the owner opened on purpose (ADR-007). Other 0.0.0.0/n are refused.
   ApiImage:
     Type: String
   WebImage:
