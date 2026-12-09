@@ -7,6 +7,33 @@ The local platform is complete and verified; see
 
 Read the whole page before creating anything. Every step that costs money says so.
 
+## 0. State on 9 December 2026: deployed in `eu-north-1`
+
+This page was written before any deployment. All six stacks now exist in one account, in
+`eu-north-1`, environment `dev`; the proof is in
+[evidence/aws-data-ml.md](../evidence/aws-data-ml.md). Where the sections below disagree
+with this list, this list is the current state.
+
+| Stack | State |
+|---|---|
+| `foundation` | Up. The budget alert is created by the Budgets API, not by the template. |
+| `data` | Up. Tables and views registered by `scripts/aws_publish_curated.py`. |
+| `pipeline` | Up, Glue 6.0. One successful run; the daily schedule is disabled. |
+| `ml` | Up. No SageMaker job has run (quota 0); the ML run is trained locally and uploaded. |
+| `ai` | Up, but Bedrock has never answered in this account (ADR-006). |
+| `app` | Up, one Fargate task, plain HTTP restricted to one address (ADR-007), assistant in `mock`. |
+
+Differences from the plan below, all recorded in the ADRs:
+
+- Deployed from a workstation by Change Set, not through the GitHub workflows (ADR-005).
+- No certificate: leave `CertificateArn` empty and the listener is HTTP on port 80.
+- Image tags are the short commit SHA; push from a slow uplink takes hours for Grafana.
+- After a pipeline run, re-register the tables, retrain the ML step on the new snapshot,
+  upload it, then redeploy `app` with the new `CuratedRunId` and `MlRunId`: the API refuses
+  an ML run trained on another snapshot.
+- The allowed client address is fixed in `AllowedIngressCidr`. If the address changes, the
+  page stops answering: redeploy `app` with the new `/32`.
+
 ## 1. What is ready and what is not
 
 | Piece | State |

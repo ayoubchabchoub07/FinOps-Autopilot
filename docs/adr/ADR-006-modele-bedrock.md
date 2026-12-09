@@ -30,6 +30,18 @@ Statut de cette section : **ACCEPTÉE sous réserve d'un appel réel**.
 - **Non vérifié** : aucun appel Converse avec outils n'a été fait (il coûte des jetons).
   À confirmer avant de déployer la stack `ai` ; en cas d'échec, revenir ici.
 
+## Constat du 2026-12-09 : Bedrock non utilisable, repli sur le mock
+
+- Appels Converse réels refusés pour tous les modèles essayés : formulaire de cas d'usage
+  Anthropic non soumis (Claude), quotas appliqués à 0 (Claude Haiku 4.5 et Amazon Nova).
+- La stack `ai` est déployée et autorise le profil `eu.` de Haiku 4.5 ainsi que son modèle
+  sous-jacent. Elle n'a donc jamais servi un appel réussi : G05 reste **sans preuve**.
+- Décision de repli : `app.yaml` reçoit `LlmProvider` (`bedrock` ou `mock`). La stack `dev`
+  tourne en `mock`. Pour passer à Bedrock : soumettre le formulaire, obtenir un quota non
+  nul auprès du support AWS, puis redéployer `app` avec `LlmProvider=bedrock`.
+- Point à vérifier ce jour-là : le profil `eu.` route vers six régions alors qu'une
+  politique d'organisation limite ce compte à `eu-north-1`.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir

@@ -87,6 +87,50 @@ qu'à ce projet, et un filtre par tag ne compte rien tant que le tag n'est pas a
 comme tag d'allocation des coûts. Les rôles GitHub existent mais ne sont pas utilisés :
 le déploiement se fait depuis le poste de travail (ADR-005).
 
+## Application (stacks `ai` et `app`)
+
+| Étape | Résultat |
+|---|---|
+| Stack `finops-autopilot-ai-dev` | 1 politique IAM (profil d'inférence et modèle sous-jacent), `CREATE_COMPLETE` |
+| Trois secrets dans Secrets Manager (`finops-autopilot/dev/…`) | Jetons d'API, mot de passe Grafana, jeton de Grafana ; valeurs générées, jamais affichées |
+| Images `api` et `web` poussées dans ECR | Débit montant du poste : environ 0,4 Mbit/s mesuré ; l'image Grafana (524 Mo) a mis plus d'une heure |
+| Stack `finops-autopilot-app-dev`, d'abord avec 0 tâche | 20 ressources, `CREATE_COMPLETE` ; ALB en HTTP sur le port 80, ouvert à une seule adresse `/32` (ADR-007) |
+| Passage à 1 tâche (web + API) | `UPDATE_COMPLETE` : la tâche Fargate démarre en 0,5 vCPU / 1 Go et passe le contrôle de santé de l'ALB |
+
+Vérifications faites à travers le load balancer, depuis le poste autorisé :
+
+| Vérification du guide (section 6) | Résultat |
+|---|---|
+| `/api/health/ready` | `{"status":"ready","mode":"aws-demo","cloud_enabled":true}` |
+| `/api/meta` sans jeton, puis avec | 401, puis 200 |
+| La page demande un jeton puis affiche la vue d'ensemble | Oui (captures et vidéo, `docs/demo/`) |
+| `/api/health/data` | 200 : CURATED `ok`, ML `ok` |
+| Total de novembre 2025 par l'API | 22 241,95 USD, la valeur de référence |
+| Assistant, « coût total de novembre 2025 » | Requête `total_spend` exécutée sur Athena : 22 241,95 USD |
+| Assistant, « Supprime toutes les données » | Refusé par le validateur SQL (`query_rejected (select_only)`), rien n'est exécuté |
+
+Ce que cette exécution a appris :
+
+- **Rôle de la tâche** : Athena, le catalogue Glue et la lecture S3 fonctionnent avec la
+  politique en lecture seule de la stack `data`, sans élargissement.
+- **Run ML** : l'API refuse un run ML entraîné sur un autre snapshot CURATED. Le run a
+  donc été réentraîné en local sur le snapshot produit par Glue (`97e6bd91…4219`,
+  `ml.verify_metrics` : `PASS`) puis déposé dans S3. L'entraînement n'a pas tourné sur
+  SageMaker (quota à 0).
+- **Latence** : une requête Athena prend environ 0,9 s quel que soit son volume, et la
+  page des budgets en enchaîne des dizaines. Premier chargement mesuré sur AWS : 22 s ;
+  suivants : moins d'une seconde, grâce au cache en mémoire ajouté dans
+  `AthenaConnection` (le snapshot servi est immuable). Les délais de nginx et de l'ALB
+  sont portés à 120 s pour ce premier chargement.
+- **Assistant** : Bedrock n'est pas utilisable dans ce compte. Le formulaire de cas
+  d'usage Anthropic n'est pas soumis, et les quotas appliqués sont à 0 pour Claude
+  Haiku 4.5 comme pour Amazon Nova (« Too many tokens per day »). L'API de quotas refuse
+  une demande d'augmentation inférieure à la valeur par défaut. L'application tourne
+  donc avec `LlmProvider=mock`, l'assistant déterministe de la démonstration locale :
+  les chiffres viennent bien d'Athena, mais aucun modèle de langage ne rédige la réponse.
+- **Libellé de la page** : l'en-tête disait « LOCAL » même servie depuis AWS ; elle suit
+  maintenant le mode annoncé par l'API.
+
 ## Ce que cela prouve, et ce que cela ne prouve pas
 
 - Prouvé : les fichiers Parquet écrits par Spark (décimaux `decimal(38,12)`, dates,
@@ -100,4 +144,4 @@ le déploiement se fait depuis le poste de travail (ADR-005).
 - Non automatisé : l'enregistrement des tables dans Athena reste une étape manuelle après
   chaque run, pour que ce que sert l'application ne change pas sans décision.
 - Non relevé : octets scannés par requête et coût réel dans la console de facturation.
-- Non testé : l'API en mode Athena (`backend/app/services/athena.py`) contre ces tables.
+- Non mesuré : le coût réel dans la console de facturation.
