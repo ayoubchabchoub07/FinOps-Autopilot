@@ -118,6 +118,7 @@ def test_hosted_store_gives_the_same_answer_as_the_local_one(stores, path, who):
 def test_values_travel_as_parameters_and_generated_sql_stays_in_athena_dialect(stores):
     env, hosted, store, fake, _ = stores
     fake.requests.clear()
+    store._connection()._cache.clear()  # earlier tests share this store: look at real requests
     sql = (
         "SELECT account_id, SUM(cost_amount) AS total FROM daily_cost_by_service WHERE "
         "usage_date BETWEEN DATE '2025-11-01' AND DATE '2025-11-30' GROUP BY account_id"
@@ -166,14 +167,16 @@ def test_athena_store_is_refused_in_local_mode(stores):
 
 
 def test_identical_queries_are_answered_from_memory_and_keyed_on_parameters(stores):
-    env, hosted, _, _, s3 = stores
+    env, *_ = stores
     fake = FakeAthena(connect(env["FINOPS_CURATED_ROOT"], env["FINOPS_CURATED_RUN_ID"]))
-    store = AthenaStore(Settings.from_env(hosted), fake, s3)
-    first = store.query("SELECT ? AS x", ("a",))
-    first[0]["x"] = "changed by the caller"  # a caller cannot alter what the next one gets
-    assert store.query("SELECT ? AS x", ("a",)) == [{"x": "a"}] and len(fake.requests) == 1
-    assert store.query("SELECT ? AS x", ("b",)) == [{"x": "b"}] and len(fake.requests) == 2
-    store.cache_seconds = -1  # an expired entry is queried again
-    store.query("SELECT ? AS x", ("c",))
-    store.query("SELECT ? AS x", ("c",))
+    conn = AthenaConnection(fake, "wg", "db")
+    assert conn.execute("SELECT ? AS x", ("a",)).fetchall() == [("a",)]
+    conn.fetchall().append(("changed by the caller",))  # a caller cannot alter the next answer
+    again = conn.execute("SELECT ? AS x", ("a",))
+    assert again.fetchall() == [("a",)] and again.description[0][0] == "x"
+    assert len(fake.requests) == 1
+    assert conn.execute("SELECT ? AS x", ("b",)).fetchone() == ("b",) and len(fake.requests) == 2
+    conn.cache_seconds = -1  # an expired entry is queried again
+    conn.execute("SELECT ? AS x", ("c",))
+    conn.execute("SELECT ? AS x", ("c",))
     assert len(fake.requests) == 4

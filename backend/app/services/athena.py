@@ -59,6 +59,13 @@ def convert(text: str | None, kind: str):
 
 
 class AthenaConnection:
+    # One Athena query costs about a second whatever its size, and a page chains dozens.
+    # The served snapshot is immutable until the task is redeployed, so an identical query
+    # (same Athena SQL, same parameter literals) is answered from memory. Account filters
+    # are part of the SQL and of the parameters, so they are part of the key.
+    cache_seconds = 24 * 3600.0
+    cache_entries = 2048
+
     def __init__(self, client, workgroup: str, database: str, timeout: float = 60.0,
                  poll: float = 0.25):  # fmt: skip
         if not workgroup or not database:
@@ -66,6 +73,7 @@ class AthenaConnection:
         self.client, self.workgroup, self.database = client, workgroup, database
         self.timeout, self.poll = timeout, poll
         self.description, self._rows = [], []
+        self._cache: dict = {}
 
     def execute(self, sql: str, params=(), dialect: str = "duckdb", timeout: float | None = None):
         text = (
@@ -75,6 +83,11 @@ class AthenaConnection:
                    "QueryExecutionContext": {"Database": self.database}}  # fmt: skip
         if params:
             request["ExecutionParameters"] = [literal(value) for value in params]
+        key = (text, tuple(request.get("ExecutionParameters", ())))
+        cached = self._cache.get(key)
+        if cached and cached[0] > time.monotonic():
+            self.description, self._rows = list(cached[1]), list(cached[2])
+            return self
         query_id = self.client.start_query_execution(**request)["QueryExecutionId"]
         deadline = time.monotonic() + (timeout or self.timeout)
         while True:
@@ -104,6 +117,10 @@ class AthenaConnection:
                     for cell, column in zip(row["Data"], columns, strict=True)))  # fmt: skip
             token = page.get("NextToken")
             if not token:
+                if len(self._cache) >= self.cache_entries:
+                    self._cache.clear()
+                self._cache[key] = (time.monotonic() + self.cache_seconds,
+                                    tuple(self.description), tuple(self._rows))  # fmt: skip
                 return self
 
     def fetchall(self):
@@ -118,16 +135,10 @@ class AthenaStore(Store):
 
     dialect = "athena"
     engine = "athena"
-    # One Athena query costs about a second whatever its size, and a page needs dozens.
-    # The served snapshot is immutable, so identical queries are answered from memory for a
-    # while. Keyed on the full SQL and its parameters: account filters are part of both.
-    cache_seconds = 900.0
-    cache_entries = 512
 
     def __init__(self, settings, athena_client, s3_client):
         super().__init__(settings)
         self.athena_client, self.s3_client = athena_client, s3_client
-        self._cache: dict = {}
 
     def _connection(self):
         if self._conn is None:
@@ -137,18 +148,10 @@ class AthenaStore(Store):
         return self._conn
 
     def query(self, sql: str, params=(), timeout: float | None = None, dialect="duckdb"):
-        key = (sql, tuple(params), dialect)
         with self._lock:
-            cached = self._cache.get(key)
-            if cached and cached[0] > time.monotonic():
-                return [dict(row) for row in cached[1]]
             cursor = self._connection().execute(sql, params, dialect, timeout)
             names = [column[0] for column in cursor.description]
-            rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
-            if len(self._cache) >= self.cache_entries:
-                self._cache.clear()
-            self._cache[key] = (time.monotonic() + self.cache_seconds, rows)
-            return [dict(row) for row in rows]
+            return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
 
     def _ml_text(self, name: str) -> str:
         root = self.settings.ml_root or ""
