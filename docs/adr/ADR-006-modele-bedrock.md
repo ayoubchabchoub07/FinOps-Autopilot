@@ -21,6 +21,15 @@ Mock local ; modèle Bedrock compatible après comparaison. Vérifier droits, di
 Il s'agit d'une cible de développement ; aucun composant correspondant n'est
 implémenté par B00 et aucune donnée ou métrique n'est inventée.
 
+## Décision du 2026-12-09 (approuvée par l'utilisateur)
+
+Statut de cette section : **ACCEPTÉE sous réserve d'un appel réel**.
+
+- Modèle : profil d'inférence `eu.anthropic.claude-haiku-4-5-20251001-v1:0`, région `eu-north-1`.
+- Vérifié : le profil est listé `ACTIVE` par `bedrock list-inference-profiles` dans ce compte.
+- **Non vérifié** : aucun appel Converse avec outils n'a été fait (il coûte des jetons).
+  À confirmer avant de déployer la stack `ai` ; en cas d'échec, revenir ici.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir

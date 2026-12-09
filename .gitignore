@@ -28,3 +28,8 @@ frontend/coverage/
 /data/lake/
 /spark-warehouse/
 /artifacts/
+
+# Real deployment parameters: account-specific, never committed (see docs/operations/aws-deployment.md).
+infrastructure/parameters/*.dev.json
+infrastructure/parameters/*.demo.json
+!infrastructure/parameters/demo-optimizable.dev.json

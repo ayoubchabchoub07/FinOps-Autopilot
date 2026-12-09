@@ -71,6 +71,17 @@ justifient si l'application reste exposée durablement ou traite des données r�
   Athena directement (contourne les deux) ?
 - Refaire la comparaison de coûts avec les prix de la région retenue.
 
+## Décision partielle du 2026-12-09 (approuvée par l'utilisateur)
+
+Statut de cette section : **PARTIELLE** ; la stack `app` ne peut pas encore être déployée.
+
+- Option réseau : **A** (sous-réseaux publics, IP publique sur la tâche).
+- Plage cliente : l'adresse IP publique du poste de l'utilisateur en `/32`, relevée au moment du déploiement.
+- Identité : jetons statiques dans Secrets Manager, comme en local.
+- **En attente** : un nom de domaine pour le certificat ACM. L'utilisateur en cherche un.
+  Sans domaine, `app.yaml` devra être revu (HTTP restreint à la plage cliente), ce qui
+  demandera une nouvelle décision ici.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir

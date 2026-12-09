@@ -21,6 +21,31 @@ Poursuite locale ; démonstration AWS temporaire ; intégration réelle après v
 Il s'agit d'une cible de développement ; aucun composant correspondant n'est
 implémenté par B00 et aucune donnée ou métrique n'est inventée.
 
+## Décision du 2026-12-09 (approuvée par l'utilisateur)
+
+Statut de cette section : **ACCEPTÉE**. Elle remplace le repli « aucun provisionnement ».
+
+| Élément | Valeur |
+|---|---|
+| Compte | Compte personnel à plan gratuit, rôle `AccountFullAccessRole` (l'identifiant n'est pas consigné dans Git) |
+| Région | `eu-north-1`. Seule région autorisée : une politique d'organisation refuse les autres (vérifié sur `us-east-1`, `us-east-2`, `us-west-2`, `eu-central-1`, `eu-west-1`, `eu-west-3`) |
+| Environnement | `dev` |
+| Plafond de dépense | 30 USD, sur 100 USD de crédit restant d'après `freetier get-account-plan-state` |
+| Durée | 7 jours au plus ; la stack `app` est supprimée après chaque démonstration |
+| Suppression | L'utilisateur, selon [cleanup.md](../operations/cleanup.md) |
+| Données | Synthétiques uniquement ; pas d'export CUR |
+
+**Écart assumé sur la voie de déploiement.** Le guide prescrit les workflows GitHub avec un
+second relecteur. L'utilisateur n'a pas les droits d'administration du dépôt, nécessaires
+pour créer les environnements protégés. Décision : déployer depuis le poste de travail, une
+stack à la fois, par Change Set ; le résumé du Change Set est présenté à l'utilisateur, qui
+l'approuve avant toute exécution. Conséquences : pas de second relecteur, pas de rôle de
+service CloudFormation tant que `foundation` n'est pas déployée.
+
+**Points ouverts.** Aucun quota SageMaker d'entraînement n'est supérieur à 0 dans ce compte.
+Sur un plan gratuit, le compte est fermé à l'épuisement du crédit : le plafond ci-dessus est
+une limite de conduite, pas un blocage technique.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir
