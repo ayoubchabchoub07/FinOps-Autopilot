@@ -163,3 +163,17 @@ def test_athena_store_is_refused_in_local_mode(stores):
     env, *_ = stores
     with pytest.raises(ValueError, match="FINOPS_STORE"):
         create_app({**env, "FINOPS_STORE": "athena"})
+
+
+def test_identical_queries_are_answered_from_memory_and_keyed_on_parameters(stores):
+    env, hosted, _, _, s3 = stores
+    fake = FakeAthena(connect(env["FINOPS_CURATED_ROOT"], env["FINOPS_CURATED_RUN_ID"]))
+    store = AthenaStore(Settings.from_env(hosted), fake, s3)
+    first = store.query("SELECT ? AS x", ("a",))
+    first[0]["x"] = "changed by the caller"  # a caller cannot alter what the next one gets
+    assert store.query("SELECT ? AS x", ("a",)) == [{"x": "a"}] and len(fake.requests) == 1
+    assert store.query("SELECT ? AS x", ("b",)) == [{"x": "b"}] and len(fake.requests) == 2
+    store.cache_seconds = -1  # an expired entry is queried again
+    store.query("SELECT ? AS x", ("c",))
+    store.query("SELECT ? AS x", ("c",))
+    assert len(fake.requests) == 4

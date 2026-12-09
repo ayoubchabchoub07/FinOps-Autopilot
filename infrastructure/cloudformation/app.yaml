@@ -188,6 +188,8 @@ Resources:
       SecurityGroups: [!Ref LoadBalancerSecurityGroup]
       LoadBalancerAttributes:
         - {Key: routing.http.drop_invalid_header_fields.enabled, Value: "true"}
+        # A first, uncached page can chain dozens of one-second Athena queries.
+        - {Key: idle_timeout.timeout_seconds, Value: "120"}
       Tags:
         - {Key: Project, Value: !Ref Project}
         - {Key: Environment, Value: !Ref Environment}

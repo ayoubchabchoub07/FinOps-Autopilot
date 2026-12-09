@@ -60,7 +60,7 @@ def convert(text: str | None, kind: str):
 
 class AthenaConnection:
     def __init__(self, client, workgroup: str, database: str, timeout: float = 60.0,
-                 poll: float = 0.5):  # fmt: skip
+                 poll: float = 0.25):  # fmt: skip
         if not workgroup or not database:
             raise DataUnavailable("athena_workgroup_or_database_not_configured")
         self.client, self.workgroup, self.database = client, workgroup, database
@@ -118,10 +118,16 @@ class AthenaStore(Store):
 
     dialect = "athena"
     engine = "athena"
+    # One Athena query costs about a second whatever its size, and a page needs dozens.
+    # The served snapshot is immutable, so identical queries are answered from memory for a
+    # while. Keyed on the full SQL and its parameters: account filters are part of both.
+    cache_seconds = 900.0
+    cache_entries = 512
 
     def __init__(self, settings, athena_client, s3_client):
         super().__init__(settings)
         self.athena_client, self.s3_client = athena_client, s3_client
+        self._cache: dict = {}
 
     def _connection(self):
         if self._conn is None:
@@ -131,10 +137,18 @@ class AthenaStore(Store):
         return self._conn
 
     def query(self, sql: str, params=(), timeout: float | None = None, dialect="duckdb"):
+        key = (sql, tuple(params), dialect)
         with self._lock:
+            cached = self._cache.get(key)
+            if cached and cached[0] > time.monotonic():
+                return [dict(row) for row in cached[1]]
             cursor = self._connection().execute(sql, params, dialect, timeout)
             names = [column[0] for column in cursor.description]
-            return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+            rows = [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
+            if len(self._cache) >= self.cache_entries:
+                self._cache.clear()
+            self._cache[key] = (time.monotonic() + self.cache_seconds, rows)
+            return [dict(row) for row in rows]
 
     def _ml_text(self, name: str) -> str:
         root = self.settings.ml_root or ""
