@@ -52,6 +52,21 @@ export default function App() {
     setNeedsToken(false);
     setSession((value) => value + 1);
   };
+  // Where this page is served from: the API says so, the page never guesses. Until it
+  // answers (or if it cannot), the label stays the local one.
+  const [hosted, setHosted] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/health/ready")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body) => {
+        if (!cancelled && body?.mode === "aws-demo") setHosted(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const active = PAGES.find((entry) => entry.id === page) ?? PAGES[0];
   return (
     <div className="viz-root shell">
@@ -60,7 +75,7 @@ export default function App() {
           FinOps Autopilot
         </a>
         <span className="badge" title="Données synthétiques de démonstration">
-          LOCAL · SYNTHETIC/DEMO
+          {hosted ? "AWS" : "LOCAL"} · SYNTHETIC/DEMO
         </span>
       </header>
       <nav aria-label="Navigation principale">
@@ -92,7 +107,9 @@ export default function App() {
       )}
       <main key={session}>{active.view()}</main>
       <footer>
-        FinOps Autopilot · environnement local · aucune donnée AWS réelle
+        {hosted
+          ? "FinOps Autopilot · démonstration hébergée sur AWS · données synthétiques, aucune facture réelle"
+          : "FinOps Autopilot · environnement local · aucune donnée AWS réelle"}
       </footer>
     </div>
   );
