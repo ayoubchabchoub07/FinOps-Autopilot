@@ -57,6 +57,22 @@ Résultat de l'exécution réussie :
 Les identifiants de run diffèrent de ceux du poste local : ils dépendent du hachage du
 code empaqueté. Les montants, eux, sont identiques.
 
+## ML (stack `ml`) et Bedrock
+
+| Étape | Résultat |
+|---|---|
+| Change Set `preview-09982137a3e4` sur `finops-autopilot-ml-dev` | 2 ressources (rôle d'exécution, groupe de modèles), `CREATE_COMPLETE` |
+| Dépôt du run ML local `10c2cb55…96fd` sous `ml/predictions/runs/` | 11 fichiers, là où l'API les lit |
+| Job d'entraînement SageMaker | **Non lancé** : aucun quota d'entraînement supérieur à 0 dans ce compte |
+| Appel Converse avec outil, `eu.anthropic.claude-haiku-4-5-20251001-v1:0` | **Refusé** : `AccessDeniedException`, « Your account is currently being verified » |
+| Même appel, profil `global.` du même modèle | **Refusé** : le formulaire de cas d'usage Anthropic n'a pas été soumis pour ce compte |
+| Même appel, `eu.amazon.nova-lite-v1:0` | **Refusé** : `ThrottlingException`, « Too many tokens per day » |
+
+Conséquences : la stack `ai` n'est pas déployée, et G05 reste sans appel réel réussi.
+Autre point relevé : le profil `eu.` de Haiku 4.5 route vers six régions européennes, alors
+que `ai.yaml` n'autorise qu'un ARN et que le compte est limité à `eu-north-1` par une
+politique d'organisation. À traiter avant de déployer `ai`.
+
 ## Ce que cela prouve, et ce que cela ne prouve pas
 
 - Prouvé : les fichiers Parquet écrits par Spark (décimaux `decimal(38,12)`, dates,
