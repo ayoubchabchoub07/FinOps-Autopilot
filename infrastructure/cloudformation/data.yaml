@@ -145,7 +145,7 @@ Resources:
   AthenaReadOnlyPolicy:
     Type: AWS::IAM::ManagedPolicy
     Properties:
-      Description: Query the app workgroup and read CURATED, ML and agent output prefixes only. No write to the lake.
+      Description: Query the app workgroup and read CURATED/ML prefixes only. No write to the lake.
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
