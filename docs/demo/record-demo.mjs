@@ -90,7 +90,7 @@ await scrollThrough();
 await visit("costs", "Explorateur de coûts : agrégats par service, compte et jour (requêtes Athena)");
 await visit("forecast", "Prévisions et budgets : modèle ML entraîné sur le snapshot, résultats lus dans S3", 4000);
 await visit("anomalies", "Anomalies détectées par le modèle, avec leur score");
-await visit("resources", "Ressources et optimisation : inventaire et usage Kubernetes");
+await visit("resources", "Ressources et optimisation : recommandations de l'agent (dry-run), inventaire, usage Kubernetes");
 
 await page.click('nav a[href="#/assistant"]');
 await caption("Assistant : chaque chiffre vient d'une requête SQL validée, exécutée sur Athena");
@@ -116,16 +116,16 @@ if (grafanaPassword) {
   await pause(600);
   await page.click('button[type="submit"]');
   await settle(2500);
-  await page.goto(`${url}/grafana/dashboards`);
-  await caption("Grafana : tableaux de bord provisionnés, alimentés par l'API");
-  await settle(2500);
-  const first = page.locator('a[href*="/grafana/d/"]').first();
-  if (await first.count()) {
-    await first.click();
-    await caption("Tableau de bord FinOps : mêmes formules et mêmes filtres que l'application");
-    await settle(6000);
-    await scrollThrough();
+  await page.goto(`${url}/grafana/d/${process.env.DEMO_GRAFANA_DASHBOARD ?? "finops-overview"}`);
+  await caption("Tableau de bord Grafana provisionné : il lit l'API avec son propre jeton, mêmes formules que l'application");
+  await page.waitForLoadState("networkidle").catch(() => undefined);
+  await pause(9000);
+  await page.mouse.move(640, 400);
+  for (let step = 0; step < 6; step += 1) {
+    await page.mouse.wheel(0, 380);
+    await pause(1500);
   }
+  await pause(1500);
 }
 
 await page.goto(`${url}/`);

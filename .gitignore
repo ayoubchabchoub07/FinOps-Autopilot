@@ -33,3 +33,6 @@ frontend/coverage/
 infrastructure/parameters/*.dev.json
 infrastructure/parameters/*.demo.json
 !infrastructure/parameters/demo-optimizable.dev.json
+
+# Demo recording: regenerate with docs/demo/record-demo.mjs.
+docs/demo/*.webm

@@ -46,6 +46,19 @@ service CloudFormation tant que `foundation` n'est pas déployée.
 Sur un plan gratuit, le compte est fermé à l'épuisement du crédit : le plafond ci-dessus est
 une limite de conduite, pas un blocage technique.
 
+## Complément du 2026-12-09 : délégation pour la nuit
+
+Les stacks `data` et `pipeline` ont été exécutées après approbation de chaque Change Set.
+L'utilisateur a ensuite demandé de tout déployer sans attendre d'approbation (« deploy
+everything », puis une délégation explicite pour la nuit, limitée à ce projet et à ce
+compte). Les stacks `ml`, `foundation`, `ai` et `app`, et leurs mises à jour, ont donc
+été exécutées sans revue préalable de leur Change Set ; chacune reste décrite dans
+[aws-data-ml.md](../evidence/aws-data-ml.md). Le plafond de 30 USD n'a pas changé.
+
+La stack `app` reste en service en continu à la demande de l'utilisateur. Ordre de
+grandeur à vérifier dans la facturation : 1,5 à 2 USD par jour (ALB, une tâche Fargate,
+adresses IPv4 publiques), soit plus que le plafond si elle tourne un mois entier.
+
 ## Approbation et impacts
 
 Avant l'action dépendante, documenter les éléments comparés ci-dessus et obtenir

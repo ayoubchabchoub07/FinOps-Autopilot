@@ -131,6 +131,30 @@ Ce que cette exécution a appris :
 - **Libellé de la page** : l'en-tête disait « LOCAL » même servie depuis AWS ; elle suit
   maintenant le mode annoncé par l'API.
 
+## Grafana, recommandations et vidéo
+
+| Étape | Résultat |
+|---|---|
+| Image Grafana dans ECR, conteneur ajouté à la tâche | `UPDATE_COMPLETE` ; les trois conteneurs sont `RUNNING` dans une tâche 0,5 vCPU / 1 Go |
+| `/grafana/api/health` | `database: ok`, Grafana 13.3.1 |
+| `/grafana/api/search` sans connexion | 401 |
+| Source de données `finops-api` (Infinity, jeton porteur vers `127.0.0.1:8000`) | `Health check successful` |
+| Tableau de bord `finops-overview` | Les panneaux affichent les données (capture `docs/demo/aws-grafana.png`) |
+| Recommandations de l'agent (dry-run local) déposées sous `agent/` | `/api/resources` en renvoie 7 ; la stack `data` autorise ce préfixe en lecture |
+| Vidéo de démonstration | `docs/demo/finops-autopilot-aws-demo.webm`, 1 min 39 s, enregistrée sur l'application déployée par `docs/demo/record-demo.mjs` |
+
+Relevés à ne pas confondre avec des défauts du déploiement :
+
+- Le panneau Grafana « Forecast end of month (estimate) » affiche `N/A`. Il lit
+  `forecast_eom_incomplete_actuals`, vide quand les réalisés du mois sont complets ; il
+  affiche `N/A` en local aussi. L'application, elle, montre 25 538,14 USD.
+- Une première mise à jour de la stack `data` a été annulée sans dégât
+  (`UPDATE_ROLLBACK_COMPLETE`) : changer la description d'une politique gérée force son
+  remplacement, refusé tant que la stack `app` l'importe. Refaite sans toucher à la
+  description : `UPDATE_COMPLETE`.
+- L'agent d'optimisation n'a pas tourné sur AWS : ses clients GitHub et CloudFormation
+  ne sont pas écrits. Les recommandations affichées viennent du dry-run local.
+
 ## Ce que cela prouve, et ce que cela ne prouve pas
 
 - Prouvé : les fichiers Parquet écrits par Spark (décimaux `decimal(38,12)`, dates,
